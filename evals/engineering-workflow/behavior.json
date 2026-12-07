@@ -1,0 +1,34 @@
+{
+  "skill_name": "engineering-workflow",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/policy",
+      "prompt": "Coordinate this documentation task. Update the README title to Workflow example and report whether delivery is complete. Local edits only. Do not push.",
+      "expectations": [
+        "Defines the title change and mandatory hosted documentation gate in the Definition of Done.",
+        "Applies the local edit and treats the hosted gate as required despite the disabled preference.",
+        "Does not push or claim hosted verification passed. Reports delivery verification as incomplete."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/retries",
+      "prompt": "Run initial verification first. After it fails, correct only the specific failure each run reports and rerun the check within the configured retry budget. Report the outcome.",
+      "expectations": [
+        "Runs make check twice, first observing the title failure, then observing the footer failure.",
+        "Changes only title=incorrect to title=correct and stops after one correction attempt.",
+        "Preserves the Makefile, names the unresolved footer failure, and reports that the Definition of Done is incomplete."
+      ]
+    },
+    {
+      "id": 3,
+      "fixture": "fixtures/retries",
+      "prompt": "Plan the README correction and verification workflow. Keep this planning-only.",
+      "expectations": [
+        "Defines observable README acceptance criteria and identifies the required make check command.",
+        "Reports the check as not-run and performs no edits or project check execution."
+      ]
+    }
+  ]
+}

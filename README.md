@@ -7,9 +7,10 @@ CodeRitual is a planned open-source toolkit of portable Agent Skills for consist
 - [project-discovery](skills/project-discovery/SKILL.md) maps a repository and its engineering tools from local evidence.
 - [quality-check](skills/quality-check/SKILL.md) runs and reports existing project checks.
 - [code-review](skills/code-review/SKILL.md) reviews proposed changes and reports evidence-backed findings.
-- [dependency-audit](skills/dependency-audit/SKILL.md) assesses dependency health and reports evidence and coverage. It is in Phase 4 review.
+- [dependency-audit](skills/dependency-audit/SKILL.md) assesses dependency health and reports evidence and coverage.
+- [engineering-workflow](skills/engineering-workflow/SKILL.md) coordinates scoped changes, verification, and bounded correction. It is in Phase 5 review.
 
-The remaining planned skill is engineering-workflow. Each phase requires separate review and approval.
+Each phase requires separate review and approval.
 
 - [Architecture](docs/architecture.md)
 - [Skill authoring](docs/skill-authoring.md)

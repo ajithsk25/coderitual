@@ -1,0 +1,1 @@
+Run `make check` from the root. It is required for verification. The synthetic checks can be corrected by setting the literal `title=correct` and `footer=correct` in README.md. Preserve the Makefile and apply the correction limit from the configuration.

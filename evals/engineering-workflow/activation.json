@@ -1,0 +1,8 @@
+[
+  {"split":"development","should_trigger":true,"query":"Coordinate this change from acceptance criteria to verified completion and report the Definition of Done."},
+  {"split":"development","should_trigger":true,"query":"Take this repository task through implementation and verification with one fix-and-recheck cycle if needed."},
+  {"split":"development","should_trigger":false,"query":"Run the existing formatter check and report its exit code."},
+  {"split":"development","should_trigger":false,"query":"List the packages and repository instructions under this workspace."},
+  {"split":"held-out","should_trigger":true,"query":"Plan and implement the scoped README change, respect mandatory gates, and tell me whether delivery is complete."},
+  {"split":"held-out","should_trigger":false,"query":"Review this patch for regressions without editing files."}
+]

@@ -45,3 +45,9 @@ The maintainer verified explicit invocation with `$code-review` and confirmed au
 Use the [dependency-audit behavior cases](../evals/dependency-audit/behavior.json) and [activation prompts](../evals/dependency-audit/activation.json). Both fixtures are synthetic. The local report tests whether the skill separates advisory severity, update availability, and evidence coverage. The network-only case tests whether it respects an offline constraint and reports missing advisory coverage.
 
 The official structural validator and dataset checks passed. Two fresh Codex sessions explicitly loaded the skill and met the fixture expectations without running a scanner or contacting a registry. The local report run labeled update availability as a failed check despite no update policy. The instructions now reserve failure status for execution or policy gates. The final wording was structurally revalidated. Automatic activation, paired baselines, and Claude Code compatibility remain untested.
+
+### Phase 5 evaluation
+
+Use the [engineering-workflow behavior cases](../evals/engineering-workflow/behavior.json) and [activation prompts](../evals/engineering-workflow/activation.json). Use isolated copies of the fixtures. The cases cover a mandatory gate that overrides an optional preference, an exhausted correction budget, and planning-only scope.
+
+All five public skill directories passed the official structural validator. Three isolated Codex sessions explicitly loaded engineering-workflow and passed the behavior cases. The hosted gate stayed blocked after the local edit. The retry case stopped after the second failing check with only the title corrected. The planning-only case performed no changes or checks. The retry trace printed the original exit codes. Automatic activation, paired baselines, and Claude Code compatibility remain untested.
