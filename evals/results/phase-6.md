@@ -102,3 +102,15 @@ Clarified when to verify a missing executable before running its target, how to 
 Retested activation cases 1 and 6 for project-discovery and quality-check with no explicit skill mention. Codex read the target on both positive prompts and neither negative prompt. Claude directly read the target on all four prompts and made no corresponding native Skill invocations. The targeted reporting fix passed. Automatic activation on Claude remains inconsistent with the release criterion. Remote catalog and update checks and hosted CI remain outstanding.
 
 The six Claude retest sessions reported a combined CLI cost estimate of $0.49. Actual subscription billing was not measured.
+
+### Corrected Claude project-skill activation harness
+
+Inspection of the initialization events showed why the earlier Claude restricted runs relied on file reads. The CodeRitual catalog was absent from the registered skill list. A probe with normal project discovery, project-only settings, an empty MCP configuration, and a read-only tool allowlist registered all five skills and invoked project-discovery natively. This corrected run supersedes the earlier restricted runs for assessing ordinary Claude project-skill activation.
+
+With all five skills installed together, every one of 43 synthetic sessions registered the catalog. All 13 explicit behavior sessions invoked the target through the native Skill tool. The quality-check reporting fixes held. The offline dependency audit correctly skipped the registry call and reported advisory status as unknown, labeling the remote check itself blocked.
+
+For unnamed activation, Claude matched 29 of 30 expectations. All 15 negative prompts stayed inactive for their target. Fourteen of 15 positive prompts invoked their target, with no direct target file reads. The missed positive asked which direct package introduced a vulnerable transitive dependency. The original fixture lacked that dependency path. A focused rerun supplied the synthetic advisory and named the affected package. Claude answered correctly with local evidence and still did not invoke the skill. Explicit invocation remains verified.
+
+The earlier Codex project-discovery false positive did not recur once the linter request used a fixture with a configured linter. Codex selected quality-check and ran the fixture lint target. This is a focused retest and the earlier 29-of-30 matrix result remains the historical result.
+
+The corrected 43-session Claude matrix reported a CLI cost estimate of $3.90, excluding the separate probes. Actual subscription billing was not measured. Remote catalog and update checks and hosted CI remain outstanding.
