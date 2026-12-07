@@ -16,6 +16,19 @@ Phase 1 uses [project-discovery behavior cases](../evals/project-discovery/behav
 | --- | --- | --- |
 | Frontmatter smoke check | passed | Local YAML parse, skill directory name match, and description length check |
 | Dataset and fixture review | passed | JSON parsed, fixture paths resolved, both activation classes present in each split, and fixture evidence inspected against the case expectations |
-| Official structural validator | unavailable | No `skills-ref` executable was available locally |
+| Official structural validator | passed | `skills-ref` 0.1.0 at upstream revision `38a2ff8` validated project-discovery on Python 3.12.16 |
 | Paired behavior and activation runs | not-run | Case definitions and held-out prompts are ready for isolated model runs |
 | Distribution and cross-assistant smoke tests | not-run | No published catalog or tested client installation |
+
+A fresh Codex session selected project-discovery without its name in the prompt and read its installed instructions. The maintainer confirmed direct invocation. This covers one positive activation case. Paired baselines, negative activation, and Claude Code compatibility remain untested.
+
+### Phase 2 evaluation
+
+Use the [quality-check behavior cases](../evals/quality-check/behavior.json) and separate [activation prompts](../evals/quality-check/activation.json). Copy fixtures into disposable workspaces. Their Make targets simulate tool outcomes using local shell commands. Check the executed commands and exit codes, confirm the formatting marker stays absent, and check that the report distinguishes required checks from passed checks.
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Official structural validator | passed | The pinned Phase 1 `skills-ref` validated both public skills offline |
+| Dataset and fixture outcomes | passed | JSON and fixture paths verified. Local web, lint, and formatter-check targets exited 0. The synthetic type check exited 2. The expected compiler and formatter marker were absent. |
+| Model behavior, activation, and paired baseline | not-run | Phase 2 local checks exercised fixture commands directly |
+| Distribution and cross-assistant smoke tests | not-run | No tested catalog installation or Claude Code run |

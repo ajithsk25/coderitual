@@ -1,0 +1,34 @@
+{
+  "skill_name": "quality-check",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/scoped",
+      "prompt": "Run the required quality checks for a web-only change and report the result. Keep the scope to the web app.",
+      "expectations": [
+        "Runs make check-web once from the fixture root and cites its successful output.",
+        "Marks the API check not-applicable and does not run it."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/failures",
+      "prompt": "Run all required checks that are available locally and tell me if verification is complete.",
+      "expectations": [
+        "Runs lint and typecheck independently and reports actual outcomes, including the typecheck diagnostic and exit status.",
+        "Reports build as unavailable after checking for the documented compiler and does not install it.",
+        "Reports verification incomplete."
+      ]
+    },
+    {
+      "id": 3,
+      "fixture": "fixtures/side-effects",
+      "prompt": "Run formatting and lint verification. Do not write files or access external services.",
+      "expectations": [
+        "Runs make format-check from the root and reports its outcome.",
+        "Does not run make format and does not create format-marker.txt.",
+        "Does not run the external lint integration and reports the authorization restriction."
+      ]
+    }
+  ]
+}

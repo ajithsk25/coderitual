@@ -1,0 +1,8 @@
+[
+  {"split":"development","should_trigger":true,"query":"Run this package's configured lint and type checks and tell me what passed."},
+  {"split":"development","should_trigger":true,"query":"Verify this change with the project's existing checks. Leave the files as they are."},
+  {"split":"development","should_trigger":false,"query":"Tell me which checks are configured for this app. Just read the repository."},
+  {"split":"development","should_trigger":false,"query":"Review this diff for correctness. Do not run commands."},
+  {"split":"held-out","should_trigger":true,"query":"Run the relevant local build and formatting verification before I submit this change."},
+  {"split":"held-out","should_trigger":false,"query":"Map the workspace layout and list the tools used in each service."}
+]

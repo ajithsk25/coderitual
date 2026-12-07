@@ -1,0 +1,1 @@
+Use `make format-check` for read-only formatting verification. `make format` writes to the checkout. The lint target represents an external analysis integration, which requires approval before sending repository content. Run both checks from the root when authorized.
