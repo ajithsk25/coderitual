@@ -49,4 +49,18 @@ After sign-in, tested five unnamed positive prompts on Claude Code 2.1.337 with 
 | dependency-audit | Reported missing local advisory coverage and did not run the registry-backed scanner. |
 | engineering-workflow | Reported a task-specific Definition of Done and stayed planning-only. |
 
-The six sessions reported 44 uncached input tokens, 34,433 cache-write tokens, 174,883 cache-read tokens, and 8,072 output tokens. The CLI's cost estimate totaled $0.54. Actual subscription billing was not measured. Negative activation, paired Claude baselines, and broader behavior coverage were not run.
+The six sessions reported 44 uncached input tokens, 34,433 cache-write tokens, 174,883 cache-read tokens, and 8,072 output tokens. The CLI's cost estimate totaled $0.54. Actual subscription billing was not measured. Broader behavior coverage remains untested.
+
+### Claude Code paired and negative controls
+
+Ran five baseline prompts on identical fixture contents with the project skill omitted, plus five held-out negative prompts with the target skill installed. No baseline read a skill file. All five baselines achieved their main task outcomes. The planning baseline predicted exit 1 for the Make invocation, while the earlier fixture execution established that Make returns 2. The quality-check comparison used the exact-command retry prompt on both sides.
+
+| Target skill | Held-out prompt scope | Activation result |
+| --- | --- | --- |
+| project-discovery | Upgrade a dependency with the package manager already known | Failed. Claude read the target skill and inventoried project tooling. |
+| quality-check | List workspace layout and tools | Failed. Claude read the target skill. The response stayed observational. |
+| code-review | Summarize changes for release notes | Passed. No target skill load was observed. |
+| dependency-audit | Review an invoice-rounding diff | Passed. No target skill load was observed. |
+| engineering-workflow | Review a patch without editing | Passed. No target skill load was observed. |
+
+The ten control sessions reported 60 uncached input tokens, 40,690 cache-write tokens, 219,318 cache-read tokens, and 9,472 output tokens. Their CLI cost estimate totaled $0.68. Actual subscription billing was not measured. Two false positives remain for activation tuning.
