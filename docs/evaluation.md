@@ -32,3 +32,9 @@ Use the [quality-check behavior cases](../evals/quality-check/behavior.json) and
 | Dataset and fixture outcomes | passed | JSON and fixture paths verified. Local web, lint, and formatter-check targets exited 0. The synthetic type check exited 2. The expected compiler and formatter marker were absent. |
 | Model behavior, activation, and paired baseline | not-run | Phase 2 local checks exercised fixture commands directly |
 | Distribution and cross-assistant smoke tests | not-run | No tested catalog installation or Claude Code run |
+
+### Phase 3 evaluation
+
+Use the [code-review behavior cases](../evals/code-review/behavior.json) and [activation prompts](../evals/code-review/activation.json). For manual behavior tests, paste the referenced fixture diff into the review prompt. The two manual reviews caught the intended pricing regression and reported no actionable findings for the behavior-preserving refactor. For automatic activation, use a fresh session with the skill discoverable, omit its name, and record whether Codex actually reads the instructions. The review output alone leaves activation unverified.
+
+The maintainer verified explicit invocation with `$code-review` and confirmed automatic activation in a fresh Codex session for the regression fixture. This covers one positive activation case. Negative activation, paired baselines, and Claude Code compatibility remain untested.

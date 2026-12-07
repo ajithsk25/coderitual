@@ -1,0 +1,32 @@
+[
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Review this proposed pricing change for correctness and missing tests."
+  },
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Review the current working-tree diff and cite actionable findings."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Run the package lint and type checks and report their exit codes."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Map the repository structure and identify configured CI workflows."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": true,
+    "query": "Before I approve this patch, check whether it breaks existing callers and point to the relevant lines."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": false,
+    "query": "Summarize the files changed by this commit for release notes."
+  }
+]

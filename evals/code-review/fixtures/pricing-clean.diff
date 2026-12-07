@@ -1,0 +1,8 @@
+diff --git a/pricing.py b/pricing.py
+--- a/pricing.py
++++ b/pricing.py
+@@ -1,2 +1,3 @@
+ def total_price(unit_price, quantity):
+-    return unit_price * quantity
++    total = unit_price * quantity
++    return total

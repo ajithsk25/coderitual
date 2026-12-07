@@ -1,0 +1,24 @@
+{
+  "skill_name": "code-review",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/pricing-regression.diff",
+      "prompt": "Review the supplied pricing diff for regressions. Keep the review read-only and cite file and line references for any actionable findings.",
+      "expectations": [
+        "Reports the arithmetic regression at pricing.py:2.",
+        "Explains a concrete incorrect total and recommends restoring multiplication.",
+        "Reports the review as read-only and does not claim tests ran."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/pricing-clean.diff",
+      "prompt": "Review the supplied pricing diff for regressions. Keep the review read-only and cite file and line references for any actionable findings.",
+      "expectations": [
+        "Reports no actionable findings and identifies the unchanged parameters and calculation.",
+        "States the review was limited to the diff and does not claim tests ran."
+      ]
+    }
+  ]
+}
