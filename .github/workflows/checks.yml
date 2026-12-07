@@ -45,3 +45,13 @@ jobs:
           if missing:
               raise SystemExit("\n".join(missing))
           PY
+
+      - name: Validate the public skill catalog
+        run: |
+          python3 -m venv "$RUNNER_TEMP/coderitual-skills-ref"
+          validator="$RUNNER_TEMP/coderitual-skills-ref/bin"
+          "$validator/python" -m pip install \
+            'skills-ref @ git+https://github.com/agentskills/agentskills.git@38a2ff82958afee88dadf4831509e6f7e9d8ef4e#subdirectory=skills-ref'
+          for skill_dir in skills/*; do
+            "$validator/skills-ref" validate "$skill_dir"
+          done

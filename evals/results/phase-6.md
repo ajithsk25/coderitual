@@ -118,3 +118,9 @@ The corrected 43-session Claude matrix reported a CLI cost estimate of $3.90, ex
 ### Dependency-audit activation follow-up
 
 Added transitive advisory tracing to the skill description and aligned the development prompt with the synthetic report that contains the target package. The official structural validator passed. Three fresh prompts per client tested transitive tracing, separating known advisories from updates, and an unrelated invoice diff review. All six matched the intended target activation. Claude invoked dependency-audit natively on both positive prompts, and Codex read it on both. Both clients chose code-review instead for the unrelated diff. This is a focused retest with the amended description and case. The earlier full activation matrices remain historical results. Remote catalog and update checks and hosted CI are pending.
+
+### Release-candidate matrix on `729a69c`
+
+All five skills passed structural validation. Claude Code registered the full catalog in all 30 sessions and matched all 30 native activation expectations. Codex matched 26 of 28 completed cases. It announced code-review without an observable skill-file read on the pricing prompt, and read project-discovery on a dependency-upgrade prompt. Two engineering-workflow cases stopped at the Codex account usage limit. The strict all-pass gate was unmet.
+
+The Phase 7 preparation changes narrow the project-discovery description around explicit repository mapping and clarify when to load the code-review procedure. The edited descriptions passed structural validation. Four targeted prompts per client matched expectations after the edits. The two Codex cases interrupted by the usage limit were rerun and both matched expectations. This verifies the affected paths without replacing the full matrix on the earlier revision. The Claude matrix reported a CLI cost estimate of $2.74. Actual subscription billing was not measured.

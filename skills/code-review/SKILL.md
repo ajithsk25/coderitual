@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review a proposed code change for bugs, regressions, security concerns, and missing tests. Use when asked to review a diff, commit, pull request, or working-tree change. Keep the review read-only unless the user asks for fixes.
+description: Use this skill when asked to review a proposed change for bugs, regressions, security concerns, or missing tests. Load its review procedure before analyzing a diff, commit, pull request, or working-tree change. Keep the review read-only unless the user asks for fixes.
 ---
 
 # Code review

@@ -1,6 +1,6 @@
 ---
 name: project-discovery
-description: Map an unfamiliar software repository or scoped subsystem from local evidence. Use for repository onboarding, stack and architecture inventories, and finding existing conventions, build and test tools, package managers, security integrations, or CI before planning a change. For requests to run checks, fix code, or audit dependencies, use discovery only when context is needed.
+description: Build a read-only map of an unfamiliar repository or subsystem when asked to explain its architecture, tools, conventions, workspace layout, or CI coverage. Use for onboarding and explicit discovery before planning. Skip for dependency updates, code fixes, and check execution unless the user also requests a repository map.
 ---
 
 # Project discovery
