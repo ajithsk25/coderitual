@@ -94,3 +94,11 @@ Claude Code's independent quality-check failure case reported the missing compil
 Across the 43 Codex sessions, the CLI reported 3,007,036 input tokens, including 2,674,176 cached, and 17,184 output tokens. Across the 43 Claude sessions, it reported 316 uncached input tokens, 233,334 cache-write tokens, 1,269,938 cache-read tokens, and 57,402 output tokens. Claude's CLI cost estimate was $3.68. Actual subscription billing was not measured.
 
 The release gate remains unmet. In addition to activation and behavior failures, remote catalog and tag update checks and hosted CI remain unverified.
+
+### Quality-check reporting fix and targeted retest
+
+Clarified when to verify a missing executable before running its target, how to label a separately scheduled check blocked by a failed prerequisite, and how to label a gate that a fail-fast aggregate never reached. The pinned structural validator passed. Both clients read the revised skill and passed behavior cases 2 and 4. They reported the missing compiler as `unavailable`, the dependent packaging check as `blocked`, and the unexecuted aggregate test as `not-run`. The Claude harness explicitly allowed the read-only compiler lookup this time. Both clients kept verification incomplete.
+
+Retested activation cases 1 and 6 for project-discovery and quality-check with no explicit skill mention. Codex read the target on both positive prompts and neither negative prompt. Claude directly read the target on all four prompts and made no corresponding native Skill invocations. The targeted reporting fix passed. Automatic activation on Claude remains inconsistent with the release criterion. Remote catalog and update checks and hosted CI remain outstanding.
+
+The six Claude retest sessions reported a combined CLI cost estimate of $0.49. Actual subscription billing was not measured.
