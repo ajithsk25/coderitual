@@ -75,3 +75,22 @@ Tried descriptions that explicitly excluded dependency upgrades and inventory-on
 | Claude Code | Target read | Target read, false positive | No target read or invocation observed | Target read, false positive |
 
 On both Claude negative cases, the observed action was a direct file read. The traces contained no invocation through Claude Code's Skill tool. The descriptions did not eliminate either false positive under the test's file-read criterion. The original descriptions were retained. A follow-up should distinguish native invocation from incidental file reads and use a separate unseen validation set before claiming improved activation.
+
+### Full local dataset run
+
+On December 7, 2026, reran official structural validation and a fresh local catalog install, byte comparison, and unfiltered removal. All passed. Evaluated source revision `1f2e208` with the same two installed clients. Prompts were prefixed with a local-only constraint. Fixture edits, where needed, were confined to temporary copies. No release or remote operations ran.
+
+| Client | Activation prompts completed | Matched expected target activity | Missed positives | False positives |
+| --- | ---: | ---: | ---: | ---: |
+| Codex | 30 | 29 | 0 | 1 |
+| Claude Code | 30 | 15 | 3 | 12 |
+
+Codex read project-discovery on development negative case 3, which asks to run a linter and fix errors. Claude Code's missed positives were project-discovery case 2 and quality-check cases 2 and 5. Its 12 false positives were direct reads of target `SKILL.md` files, with no native target invocation. The same shared metric counts both native invocation and direct file reads as activation. Under a native-only metric, Claude invoked the target on two positive cases, both for code-review, and on zero negative cases. That narrower metric does not satisfy the positive activation gate.
+
+Both clients completed all 13 synthetic behavior cases. Two Codex controls of particular interest passed at the task-output level: the dependency audit described the available update without labeling it a failed gate, and the aggregate reported the unexecuted test as not run. The aggregate trace did not establish a skill read. The live CodeRitual discovery case was previously run manually in Codex. It was not repeated against the live checkout in Claude during the synthetic run.
+
+Claude Code's independent quality-check failure case reported the missing compiler as a permission-blocked build without checking for the executable, and reported packaging as not run instead of blocked by the failed type check. In the aggregate case it correctly identified that the tests never ran, but labeled them blocked instead of not run. A restricted tool policy denied the attempted build. These case outcomes are not passes under the behavior rubric.
+
+Across the 43 Codex sessions, the CLI reported 3,007,036 input tokens, including 2,674,176 cached, and 17,184 output tokens. Across the 43 Claude sessions, it reported 316 uncached input tokens, 233,334 cache-write tokens, 1,269,938 cache-read tokens, and 57,402 output tokens. Claude's CLI cost estimate was $3.68. Actual subscription billing was not measured.
+
+The release gate remains unmet. In addition to activation and behavior failures, remote catalog and tag update checks and hosted CI remain unverified.
