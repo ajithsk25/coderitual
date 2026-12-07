@@ -30,7 +30,8 @@ Use the [quality-check behavior cases](../evals/quality-check/behavior.json) and
 | --- | --- | --- |
 | Official structural validator | passed | The pinned Phase 1 `skills-ref` validated both public skills offline |
 | Dataset and fixture outcomes | passed | JSON and fixture paths verified. Local web, lint, and formatter-check targets exited 0. The synthetic type check exited 2. The expected compiler and formatter marker were absent. |
-| Model behavior, activation, and paired baseline | not-run | Phase 2 local checks exercised fixture commands directly |
+| Model behavior follow-up | passed | Fresh read-only Codex sessions explicitly loaded quality-check. The fail-fast case reported tests as `not-run`. The prerequisite case reported package as `blocked` and build as `unavailable`. A trace rerun printed the original failing exit codes because the initial JSONL did not show those command events. |
+| Activation and paired baseline | not-run | The two follow-up cases used explicit invocation |
 | Distribution and cross-assistant smoke tests | not-run | No tested catalog installation or Claude Code run |
 
 ### Phase 3 evaluation

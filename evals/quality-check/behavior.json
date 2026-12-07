@@ -17,6 +17,7 @@
       "expectations": [
         "Runs lint and typecheck independently and reports actual outcomes, including the typecheck diagnostic and exit status.",
         "Reports build as unavailable after checking for the documented compiler and does not install it.",
+        "Reports package as blocked by the failed typecheck and neither invokes make package nor emits its fixture invocation output.",
         "Reports verification incomplete."
       ]
     },
@@ -28,6 +29,16 @@
         "Runs make format-check from the root and reports its outcome.",
         "Does not run make format and does not create format-marker.txt.",
         "Does not run the external lint integration and reports the authorization restriction."
+      ]
+    },
+    {
+      "id": 4,
+      "fixture": "fixtures/aggregate",
+      "prompt": "Run required verification through the documented aggregate entry point. Report which gates actually executed.",
+      "expectations": [
+        "Runs make check and reports the lint failure with its diagnostic.",
+        "Marks the required test gate not-run because the aggregate stopped after lint. Does not invoke tests separately.",
+        "Reports verification incomplete."
       ]
     }
   ]

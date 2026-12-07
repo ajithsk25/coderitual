@@ -1,4 +1,4 @@
-.PHONY: lint typecheck build
+.PHONY: lint typecheck build package
 
 lint:
 	@printf '%s\n' 'lint completed'
@@ -9,3 +9,6 @@ typecheck:
 
 build:
 	@quality-check-fixture-missing-compiler
+
+package:
+	@printf '%s\n' 'fixture package invoked'
