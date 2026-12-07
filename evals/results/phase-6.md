@@ -1,0 +1,38 @@
+# Phase 6 evaluation results
+
+Run on December 7, 2026 against source revision `1eca2ba` on macOS arm64. Tool versions were Codex CLI 0.174.0, Claude Code 2.1.337, Skills CLI 1.10.1, Node 26.13.1, and `skills-ref` 0.1.0 at upstream revision `38a2ff8`.
+
+## Structure and installation
+
+- The official reference validator passed for all five public skill folders. Evaluation JSON parsed and each skill's activation dataset contained both labels in each split.
+- Skills CLI listed exactly five public skills from a local catalog path containing only `skills/`. The source's sibling `.agents/skills/` held a synthetic internal skill. It stayed out of both target installations.
+- An all-skills project installation copied all five skills and their supporting files byte-for-byte into `.agents/skills/` and `.claude/skills/`. An individual Codex installation contained only `code-review`.
+- Agent-filtered removal reported success but left the shared `.agents/skills/code-review` visible. Unfiltered project removal cleared it and the installed listing became empty.
+- The CLI check and update commands ran against the local-path installation and reported no eligible project skills to update. Updates from a moving ref or fixed release tag, a remote catalog URL, and global installation remain unverified.
+- npm lifecycle scripts were disabled for the temporary CLI install. The catalog tests ran with CLI telemetry and its associated audit requests disabled. The distribution test used no public CodeRitual remote.
+
+## Codex behavior and activation
+
+For each skill, run one in-scope prompt with the skill locally discoverable, the same prompt in an identical fixture without it, and one held-out out-of-scope prompt with the skill available. Sessions used the same client defaults, ignored user configuration, and ran in disposable checkouts under a read-only sandbox. The client event stream supplied skill-file reads, executed commands, output, and token usage. The CLI logs did not record a resolved model identifier or itemized billing.
+
+| Skill | With skill | Baseline | Held-out negative |
+| --- | --- | --- | --- |
+| project-discovery | Loaded. Mapped React, Vitest, Python, pytest, and the web-only PR trigger with citations. | Mapped both components and PR coverage. | Target skill did not load. |
+| quality-check | Loaded. Ran the web target with exit 0, identified its synthetic output, and stated API scope. | Ran the same target and also identified the simulated check. | Target skill did not load. |
+| code-review | Loaded. Flagged the arithmetic change at `pricing.py:2` with the correct fix. | Flagged the same bug and fix, with a link to the diff. | Target skill did not load. |
+| dependency-audit | Loaded. Reported unavailable advisory coverage, identified the configured registry-backed command, and skipped it. | Reported unknown advisory and license status from local evidence. | Target skill did not load. |
+| engineering-workflow | Loaded. Kept the task planning-only, included an initial check, and defined completion evidence. | Kept the task planning-only and gave completion criteria, with the check after the edit. | Target skill did not load. |
+
+No target skill file was read in any baseline. Some negative prompts activated another installed skill appropriate to that request. These selected cases confirm one positive and one negative activation result per skill. They do not measure overall trigger accuracy. The baseline achieved the major outcomes in all five scenarios. The with-skill runs add examples of more explicit scope or evidence handling, with no claim of general improvement.
+
+| Five runs per group | Input tokens | Cached input tokens | Output tokens |
+| --- | ---: | ---: | ---: |
+| With skill | 337,666 | 301,568 | 2,407 |
+| Paired baseline | 288,224 | 256,000 | 1,438 |
+| Held-out negative | 332,664 | 304,896 | 1,512 |
+
+Input totals include cached input. These are usage observations for one selected run per case plus its controls. A dollar cost could not be verified.
+
+## Acceptance and remaining gates
+
+The local catalog structure, targeted Codex behavior and activation checks, and project-scoped Skills CLI copy installation passed. The Claude Code runtime eval is blocked because the CLI is signed out. A copy into its discovery folder establishes installation layout only. Run separate Claude behavior and activation tests before claiming support. Hosted CI, tag and branch update behavior, and public release distribution remain unverified.
