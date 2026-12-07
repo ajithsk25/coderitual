@@ -64,3 +64,14 @@ Ran five baseline prompts on identical fixture contents with the project skill o
 | engineering-workflow | Review a patch without editing | Passed. No target skill load was observed. |
 
 The ten control sessions reported 60 uncached input tokens, 40,690 cache-write tokens, 219,318 cache-read tokens, and 9,472 output tokens. Their CLI cost estimate totaled $0.68. Actual subscription billing was not measured. Two false positives remain for activation tuning.
+
+### Description tuning retest
+
+Tried descriptions that explicitly excluded dependency upgrades and inventory-only requests. Both candidate skill files passed structural validation. Eight fresh sessions retested the positive prompts and the two known negative cases on both clients.
+
+| Client | project-discovery positive | project-discovery negative | quality-check positive | quality-check negative |
+| --- | --- | --- | --- | --- |
+| Codex | Target loaded | Target stayed inactive | Target loaded | Target stayed inactive |
+| Claude Code | Target read | Target read, false positive | No target read or invocation observed | Target read, false positive |
+
+On both Claude negative cases, the observed action was a direct file read. The traces contained no invocation through Claude Code's Skill tool. The descriptions did not eliminate either false positive under the test's file-read criterion. The original descriptions were retained. A follow-up should distinguish native invocation from incidental file reads and use a separate unseen validation set before claiming improved activation.
