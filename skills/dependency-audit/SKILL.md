@@ -1,6 +1,6 @@
 ---
 name: dependency-audit
-description: Assess a project's dependencies for known vulnerabilities, outdated versions, deprecations, unsupported runtimes, and license concerns using existing evidence and tools. Use for dependency health, advisory, or license audits. A request to run general quality checks or review a diff alone does not require this audit.
+description: Assess a project's dependencies for known vulnerabilities, outdated versions, deprecations, unsupported runtimes, and license concerns using existing evidence and tools. Use for dependency health, advisory, or license audits, including tracing a vulnerable transitive package to the direct dependency that introduces it. A request to run general quality checks or review a diff alone does not require this audit.
 ---
 
 # Dependency audit

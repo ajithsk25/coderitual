@@ -114,3 +114,7 @@ For unnamed activation, Claude matched 29 of 30 expectations. All 15 negative pr
 The earlier Codex project-discovery false positive did not recur once the linter request used a fixture with a configured linter. Codex selected quality-check and ran the fixture lint target. This is a focused retest and the earlier 29-of-30 matrix result remains the historical result.
 
 The corrected 43-session Claude matrix reported a CLI cost estimate of $3.90, excluding the separate probes. Actual subscription billing was not measured. Remote catalog and update checks and hosted CI remain outstanding.
+
+### Dependency-audit activation follow-up
+
+Added transitive advisory tracing to the skill description and aligned the development prompt with the synthetic report that contains the target package. The official structural validator passed. Three fresh prompts per client tested transitive tracing, separating known advisories from updates, and an unrelated invoice diff review. All six matched the intended target activation. Claude invoked dependency-audit natively on both positive prompts, and Codex read it on both. Both clients chose code-review instead for the unrelated diff. This is a focused retest with the amended description and case. The earlier full activation matrices remain historical results. Remote catalog and update checks and hosted CI are pending.
