@@ -35,4 +35,18 @@ Input totals include cached input. These are usage observations for one selected
 
 ## Acceptance and remaining gates
 
-The local catalog structure, targeted Codex behavior and activation checks, and project-scoped Skills CLI copy installation passed. The Claude Code runtime eval is blocked because the CLI is signed out. A copy into its discovery folder establishes installation layout only. Run separate Claude behavior and activation tests before claiming support. Hosted CI, tag and branch update behavior, and public release distribution remain unverified.
+The local catalog structure, targeted Codex behavior and activation checks, and project-scoped Skills CLI copy installation passed. Hosted CI, tag and branch update behavior, and public release distribution remain unverified.
+
+## Claude Code sign-in follow-up
+
+After sign-in, tested five unnamed positive prompts on Claude Code 2.1.337 with Claude Opus 5.5, using Skills CLI-installed project copies and isolated synthetic fixtures. Restricted tool access permitted local reads, skill loading, and the single documented Make target for quality-check. All five initial traces showed the intended skill being invoked or read.
+
+| Skill | Observed behavior |
+| --- | --- |
+| project-discovery | Mapped tooling and web-only PR coverage without running checks. |
+| quality-check | Correctly reported an authorization block when it tried to append an extra shell command. A fresh retry that requested the exact allowed command successfully ran `make check-web` and identified its synthetic output. The retry trace did not show a separate skill read. |
+| code-review | Found the regression at `pricing.py:2` and recommended multiplication. The response added an incorrect aside about when addition and multiplication give equal results. |
+| dependency-audit | Reported missing local advisory coverage and did not run the registry-backed scanner. |
+| engineering-workflow | Reported a task-specific Definition of Done and stayed planning-only. |
+
+The six sessions reported 44 uncached input tokens, 34,433 cache-write tokens, 174,883 cache-read tokens, and 8,072 output tokens. The CLI's cost estimate totaled $0.54. Actual subscription billing was not measured. Negative activation, paired Claude baselines, and broader behavior coverage were not run.

@@ -3,7 +3,7 @@
 | Target | Scope | Status |
 | --- | --- | --- |
 | OpenAI Codex | Primary development environment and public skill compatibility target | Selected local behavior and activation cases passed on CLI 0.174.0 |
-| Claude Code | Independent public skill compatibility target | Installation layout verified. Behavior and activation blocked by sign-in. |
+| Claude Code | Independent public skill compatibility target | Local installation layout and five positive activation prompts verified on CLI 2.1.337. Selected behavior tested with the limitations in the Phase 6 results. |
 | Skills CLI | Catalog discovery, install, removal, and updates | Local catalog listing, project installs, and unfiltered removal passed on 1.10.1. Remote delivery and update behavior remain unverified. |
 
 Before claiming support, record client, OS, CLI, source revision, and install scope. Test source listing, all and individual installs, internal skill exclusion, client discovery, explicit and implicit activation, actual behavior, and removal. Check fixed-ref versus moving-ref update behavior. Exercise global installs in an isolated destination.
