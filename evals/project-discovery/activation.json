@@ -1,0 +1,8 @@
+[
+  {"split":"development","should_trigger":true,"query":"I just joined this project. Map the services, package managers, and repo rules from the checkout."},
+  {"split":"development","should_trigger":true,"query":"Which tests and security checks are wired into the API pull request workflow? Just inspect the repo."},
+  {"split":"development","should_trigger":false,"query":"Run the configured linter in this package and fix the reported errors."},
+  {"split":"development","should_trigger":false,"query":"Review this diff for regressions. I already supplied the relevant project conventions."},
+  {"split":"held-out","should_trigger":true,"query":"Before estimating this migration, inspect how the monorepo builds and which checks actually cover each workspace."},
+  {"split":"held-out","should_trigger":false,"query":"Upgrade this dependency to the latest compatible patch. The package manager and test command are already known."}
+]

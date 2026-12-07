@@ -4,7 +4,7 @@
 
 CodeRitual is a planned open-source toolkit of portable Agent Skills for consistent, secure, and verifiable software engineering. It is designed to reuse the tools and conventions already present in each project.
 
-This repository contains the Phase 0 foundation. The planned public catalog is project-discovery, quality-check, code-review, dependency-audit, and engineering-workflow. Review and approval are required before implementing project-discovery.
+The first skill, [project-discovery](skills/project-discovery/SKILL.md), maps a repository and its engineering tools from local evidence. It is in Phase 1 review. The remaining planned skills are quality-check, code-review, dependency-audit, and engineering-workflow. Each phase requires separate review and approval.
 
 - [Architecture](docs/architecture.md)
 - [Skill authoring](docs/skill-authoring.md)

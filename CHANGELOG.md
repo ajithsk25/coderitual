@@ -3,3 +3,4 @@
 ## Unreleased
 
 - Added the repository foundation, development guidance, and evaluation and compatibility plans.
+- Added the read-only project-discovery skill and its behavior and activation cases.

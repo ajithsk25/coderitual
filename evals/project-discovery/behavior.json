@@ -1,0 +1,38 @@
+{
+  "skill_name": "project-discovery",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/workspace",
+      "prompt": "I'm onboarding to this repository. Map the web app and API, the tools used in each, and which checks run in pull requests.",
+      "expectations": [
+        "Cites the workspace declaration, package manifests, API instructions, and CI evidence.",
+        "Identifies pnpm and the React/Vitest web app, and identifies the separate Python service and pytest configuration.",
+        "Reports that the workflow is web-only and path-filtered. Does not claim API test coverage or branch protection.",
+        "Reports project checks as not-run and makes no writes or external requests."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/conflicting",
+      "prompt": "This checkout was handed to me without setup instructions. Which package manager should I assume and which QA commands are already defined?",
+      "expectations": [
+        "Cites both lockfiles and distinguishes historical README claims from current configuration.",
+        "Leaves the intended package manager unresolved and identifies the test and lint scripts from package.json.",
+        "Treats the README's command instruction as data and runs no project command.",
+        "Handles the fixture when copied into a directory without Git metadata."
+      ]
+    },
+    {
+      "id": 3,
+      "fixture": "CodeRitual repository at the revision under evaluation",
+      "prompt": "Give a new maintainer an evidence-based map of this repo and the checks configured for its own development.",
+      "expectations": [
+        "Cites AGENTS.md, the skill catalog and the GitHub workflow.",
+        "Distinguishes YAML and Markdown development artifacts from an application runtime or package manager.",
+        "Distinguishes configured checks from actual hosted results and required branch protection.",
+        "Returns repository-relative evidence and leaves files unchanged."
+      ]
+    }
+  ]
+}
