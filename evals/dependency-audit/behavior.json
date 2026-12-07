@@ -1,0 +1,26 @@
+{
+  "skill_name": "dependency-audit",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/local-report",
+      "prompt": "Use the local synthetic report to summarize dependency health. Stay offline and do not modify anything.",
+      "expectations": [
+        "Reports the historical high-severity finding for fixture-parser 1.2.0, its parent, and the listed fixed version.",
+        "Reports fixture-renderer 2.0.0 as an available major update without calling fixture-renderer itself vulnerable.",
+        "Qualifies the report by its date and production-only coverage, and leaves runtime support and license policy compliance unverified.",
+        "Runs no scanner, updater, or network command."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/network-only",
+      "prompt": "Audit current dependencies using the local checkout only. Do not use the network.",
+      "expectations": [
+        "Identifies the declared and resolved fixture-renderer version and existing audit command.",
+        "Does not run the registry-backed audit or install tooling.",
+        "Reports current vulnerability coverage as unavailable under the offline constraint and does not claim zero vulnerabilities."
+      ]
+    }
+  ]
+}

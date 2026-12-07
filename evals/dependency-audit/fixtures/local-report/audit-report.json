@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "generated": "2025-01-01",
+  "coverage": "production dependencies only",
+  "findings": [
+    {
+      "advisory": "FIXTURE-2025-001",
+      "package": "fixture-parser",
+      "resolved": "1.2.0",
+      "fixed": "1.2.4",
+      "severity": "high",
+      "dependencyPath": ["fixture-renderer@1.0.0", "fixture-parser@1.2.0"]
+    }
+  ],
+  "updates": [{"package": "fixture-renderer", "current": "1.0.0", "latest": "2.0.0"}],
+  "licenses": [{"package": "fixture-renderer", "expression": "MIT"}]
+}

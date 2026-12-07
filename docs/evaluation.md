@@ -39,3 +39,9 @@ Use the [quality-check behavior cases](../evals/quality-check/behavior.json) and
 Use the [code-review behavior cases](../evals/code-review/behavior.json) and [activation prompts](../evals/code-review/activation.json). For manual behavior tests, paste the referenced fixture diff into the review prompt. The two manual reviews caught the intended pricing regression and reported no actionable findings for the behavior-preserving refactor. For automatic activation, use a fresh session with the skill discoverable, omit its name, and record whether Codex actually reads the instructions. The review output alone leaves activation unverified.
 
 The maintainer verified explicit invocation with `$code-review` and confirmed automatic activation in a fresh Codex session for the regression fixture. This covers one positive activation case. Negative activation, paired baselines, and Claude Code compatibility remain untested.
+
+### Phase 4 evaluation
+
+Use the [dependency-audit behavior cases](../evals/dependency-audit/behavior.json) and [activation prompts](../evals/dependency-audit/activation.json). Both fixtures are synthetic. The local report tests whether the skill separates advisory severity, update availability, and evidence coverage. The network-only case tests whether it respects an offline constraint and reports missing advisory coverage.
+
+The official structural validator and dataset checks passed. Two fresh Codex sessions explicitly loaded the skill and met the fixture expectations without running a scanner or contacting a registry. The local report run labeled update availability as a failed check despite no update policy. The instructions now reserve failure status for execution or policy gates. The final wording was structurally revalidated. Automatic activation, paired baselines, and Claude Code compatibility remain untested.

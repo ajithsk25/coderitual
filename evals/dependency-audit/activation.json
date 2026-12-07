@@ -1,0 +1,8 @@
+[
+  {"split":"development","should_trigger":true,"query":"Audit this project's dependency versions for advisories, deprecations, and license issues."},
+  {"split":"development","should_trigger":true,"query":"Find which direct dependency introduces this vulnerable transitive package."},
+  {"split":"development","should_trigger":false,"query":"Run the existing formatter and build checks for my changes."},
+  {"split":"development","should_trigger":false,"query":"Map the workspace structure and identify the package managers."},
+  {"split":"held-out","should_trigger":true,"query":"Check which locked packages need security updates and which are merely behind the latest release."},
+  {"split":"held-out","should_trigger":false,"query":"Review the diff for a regression in invoice rounding."}
+]
