@@ -1,9 +1,10 @@
-import { stdin, stdout, env } from 'node:process';
+import { stdin, stdout } from 'node:process';
 import { emitKeypressEvents } from 'node:readline';
 import type { DiscoveryReport } from './core/discovery.js';
 import { SKILL_MODES } from './core/config.js';
 import type { SkillMode } from './core/config.js';
 import type { PublicSkill } from './core/catalog.js';
+import { columns, fit, modeLabel, paint, terminalText } from './terminal-style.js';
 import { AGENT_SKILLS } from './host-setup.js';
 import type { Agent } from './skill-installation.js';
 
@@ -84,10 +85,6 @@ interface Key {
   ctrl?: boolean;
 }
 
-function plain(value: string): string {
-  return value.replace(/[\u0000-\u001f\u007f-\u009f]/g, '?');
-}
-
 /** Collect a setup plan using the terminal keyboard. No project writes occur in this layer. */
 export async function runSetupWizard(options: WizardOptions): Promise<SetupSelection | undefined> {
   const { root, source, report } = options;
@@ -108,9 +105,8 @@ export async function runSetupWizard(options: WizardOptions): Promise<SetupSelec
   let cursor = 0;
   let previousLines = 0;
   let hint = '';
-  const markers = (checked: boolean) => checked ? '[x]' : '[ ]';
+  const checkbox = (checked: boolean) => paint(checked ? '☑' : '☐', checked ? 'auto' : 'muted');
   const signals = [...new Set([...report.technologies, ...report.packageManagers].map(({ name }) => name))];
-  const steps = ['Assistants', 'Engineering profile', 'Skills and modes', 'Optional extensions', 'Review and install'];
   const selection = (): SetupSelection => {
     const modes = new Map(selected);
     if (agents) {
@@ -121,60 +117,123 @@ export async function runSetupWizard(options: WizardOptions): Promise<SetupSelec
     return { hosts: [...hosts], modes: [...modes], agents, mcp };
   };
 
-  const rows = () => {
-    if (step === 0) return assistants.map(([value, label]) => markers(hosts.has(value)) + ' ' + label);
-    if (step === 1) return profiles.map(([value, description]) => markers(profile === value) + ' ' + value + '  ' + description);
-    if (step === 2) return skills.map(({ group, name, description }) =>
-      markers(selected.has(name)) + ' ' + group.padEnd(6) + ' ' + name.padEnd(21) +
-      (selected.get(name) ?? '—').padEnd(10) + description);
-    if (step === 3) return [
-      markers(agents) + ' Specialist agents (includes their supporting skills)',
-      markers(mcp) + ' Local MCP server',
-    ];
+  const details = () => {
     const plan = selection();
     return [
-      'Assistants: ' + plan.hosts.map((host) => assistants.find(([value]) => host === value)?.[1]).join(', '),
+      paint('Assistants', 'section') + '  ' + plan.hosts.map((host) => assistants.find(([value]) => host === value)?.[1]).join(', '),
+      ...plan.modes.map(([name, mode]) => '  ' + name.padEnd(23) + modeLabel(mode)),
       'Specialist agents: ' + (agents ? 'yes' : 'no') + '   Local MCP: ' + (mcp ? 'yes' : 'no'),
-      'Catalog: ' + plain(source) + (source.startsWith('https:') ? ' (network access)' : ''),
+      paint('Catalog', 'section') + '  ' + terminalText(source) + (source.startsWith('https:') ? ' (network access)' : ''),
     ];
+  };
+
+  const navigation = () => {
+    const keys: Array<[string, string]> = [['Up/Down', step === 4 ? 'review' : 'move']];
+    if (step < 4) keys.push(['Space', 'select']);
+    if (step === 2) keys.push(['Left/Right', 'mode']);
+    keys.push(['Enter', step === 4 ? 'install' : 'next']);
+    if (step) keys.push(['B', 'back']);
+    keys.push(['Esc', 'cancel']);
+    return keys.map(([key, action]) => paint(key, 'key') + ': ' + paint(action, 'muted'));
   };
 
   const render = () => {
     if (previousLines) stdout.write('\x1b[' + previousLines + 'A\r\x1b[J');
-    const width = Math.max(20, (stdout.columns || 80) - 1);
-    const color = env.NO_COLOR === undefined;
-    const options = rows();
-    const available = Math.max(2, (stdout.rows || 24) - 8);
-    // Keep the current row visible without scrolling away the keyboard controls.
-    const start = Math.max(0, Math.min(cursor - available + 1, options.length - available));
-    const displayed = options.slice(start, start + available).map((row, index) =>
-      (step < 4 ? (index + start === cursor ? '> ' : '  ') : '') + row);
-    if (step === 4) {
-      // The review must show every configured mode even in a narrow terminal.
-      const lines = selection().modes.map(([name, mode]) => '  ' + name + '  ' + mode);
-      const details = [options[0]!, ...lines, ...options.slice(1)];
-      const offset = Math.min(cursor, Math.max(0, details.length - available));
-      displayed.splice(0, displayed.length, ...details.slice(offset, offset + available));
-      if (details.length > available) displayed.push('Plan lines ' + (offset + 1) + '–' + Math.min(offset + available, details.length) + ' of ' + details.length);
-    }
-    const text = [
-      'CodeRitual  |  Make good engineering a habit.',
-      plain(root),
-      'Detected: ' + (signals.join(', ') || 'No technology signals'),
-      '',
-      (step + 1) + '/' + steps.length + '  ' + steps[step],
-      ...displayed,
-      hint || (step === 4 ? 'Up/Down: review  Enter: install  B: back  Esc: cancel'
-        : step === 2 ? 'Up/Down: browse  Space: select  Left/Right: mode  Enter: next  B: back  Esc: cancel'
-        : 'Up/Down: browse  Space: select  Enter: next  B: back  Esc: cancel'),
+    const width = Math.max(1, (stdout.columns || 80) - 1);
+    const height = stdout.rows || 24;
+    const compact = width < 58 || height < 17;
+    const titles = ['Choose your assistants', 'Choose an engineering profile', 'Configure your skills', 'Choose optional extensions', 'Review and install'];
+    const labels = ['Assistants', 'Profile', 'Skills', 'Extensions', 'Review'];
+    const instructions = [
+      'Select the coding assistants that should receive these skills.',
+      'Start with a profile. You can adjust every skill on the next screen.',
+      'Select the skills you want and set how each one participates in your workflow.',
+      'Add reusable specialist agents or configure the local MCP server.',
+      'Confirm the plan to write skills and settings to this project.',
     ];
-    for (const [index, line] of text.entries()) {
-      const visible = line.length > width ? line.slice(0, width - 1) + '…' : line;
-      const accent = index === 0 || index === 4 ? '\x1b[1;36m'
-        : line.startsWith('> ') ? '\x1b[1;32m' : '';
-      stdout.write((color && accent ? accent + visible + '\x1b[0m' : visible) + '\n');
+    const segmentWidth = Math.floor((width - 8) / labels.length);
+    const stepRole = (index: number) => index < step ? 'success' : index === step ? 'brand' : 'muted';
+    const progress = segmentWidth >= 10 ? [
+      labels.map((_, index) => paint((index < step ? '━' : index === step ? '═' : '─').repeat(segmentWidth), stepRole(index))).join('  '),
+      labels.map((label, index) => paint(label.padEnd(segmentWidth), stepRole(index))).join('  '),
+    ] : [labels.map((_, index) => paint(index < step ? '✓' : index === step ? '◆' : '○', stepRole(index))).join('  ')];
+    const header = [
+      paint('◆ CodeRitual', 'brand') + (compact ? '  ' + paint('Setup', 'title') : ''),
+      ...(!compact ? [paint('Make good engineering a habit.', 'muted'), ''] : []),
+      ...progress,
+      paint('✓ Project detected', 'success') + '  ' + paint(signals.join(' · ') || 'No recognized technology signals', 'muted'),
+      paint(terminalText(root), 'muted'),
+      ...(!compact ? [paint('─'.repeat(width), 'muted')] : []),
+      paint('0' + (step + 1) + ' / 05  —  ' + titles[step], 'title'),
+      ...(!compact ? [paint(instructions[step]!, 'muted')] : []),
+    ];
+
+    const footer: string[] = [];
+    if (hint) footer.push(paint(hint, 'warning'));
+    let shortcuts = '';
+    for (const shortcut of navigation()) {
+      if (shortcuts && columns(shortcuts) + 3 + columns(shortcut) > width) {
+        footer.push(shortcuts);
+        shortcuts = '';
+      }
+      shortcuts += (shortcuts ? '   ' : '') + shortcut;
     }
-    previousLines = text.length;
+    footer.push(shortcuts);
+
+    // Allocate by rendered rows, since skills use separate group headings and descriptions.
+    const available = Math.max(1, height - header.length - footer.length - 2);
+    const choice = (index: number, checked: boolean, name: string, description?: string, mode?: SkillMode, showMode = false) => {
+      const active = index === cursor;
+      const prefix = (active ? paint('›', 'brand') : ' ') + ' ' + checkbox(checked) + '  ';
+      const nameWidth = showMode ? Math.max(1, Math.min(30, width - 16)) : Math.max(1, width - 6);
+      const label = fit(name.padEnd(showMode ? nameWidth : name.length), nameWidth);
+      let line = prefix + paint(label, active ? 'focus' : checked ? 'title' : 'muted');
+      if (showMode) line += ' ' + modeLabel(mode);
+      return description && !compact ? [line, '     ' + paint(description, 'muted')] : [line];
+    };
+
+    let displayed: string[];
+    if (step === 2) {
+      const visibleSkills = (start: number, end: number) => {
+        const lines: string[] = [];
+        let group = '';
+        for (let index = start; index <= end; index++) {
+          const item = skills[index]!;
+          if (item.group !== group) {
+            if (group && !compact) lines.push('');
+            group = item.group;
+            lines.push(paint(group.toUpperCase(), 'section'));
+          }
+          lines.push(...choice(index, selected.has(item.name), item.name, item.description, selected.get(item.name), true));
+        }
+        return lines;
+      };
+      const showRange = available > 2 && visibleSkills(0, skills.length - 1).length > available;
+      const budget = available - (showRange ? 1 : 0);
+      let start = cursor;
+      let end = cursor;
+      while (start > 0 && visibleSkills(start - 1, end).length <= budget) start--;
+      while (end + 1 < skills.length && visibleSkills(start, end + 1).length <= budget) end++;
+      displayed = visibleSkills(start, end).slice(-budget);
+      if (showRange) displayed.push(paint('Skills ' + (start + 1) + '–' + (end + 1) + ' of ' + skills.length, 'muted'));
+    } else if (step === 4) {
+      const plan = details();
+      const offset = Math.min(cursor, Math.max(0, plan.length - available));
+      displayed = plan.slice(offset, offset + available);
+    } else {
+      const options = step === 0
+        ? assistants.map(([value, name], index) => choice(index, hosts.has(value), name))
+        : step === 1 ? profiles.map(([value, description], index) => choice(index, profile === value, value, description))
+          : [choice(0, agents, 'Specialist agents', 'Includes supporting skills for the selected assistants'),
+            choice(1, mcp, 'Local MCP server', 'Adds the selected assistants’ local server configuration')];
+      let start = 0;
+      while (start < cursor && options.slice(start, cursor + 1).flat().length > available) start++;
+      displayed = options.slice(start).flat().slice(0, available);
+    }
+
+    const lines = [...header, ...displayed, '', ...footer];
+    stdout.write(lines.map((line) => fit(line, width)).join('\n') + '\n');
+    previousLines = lines.length;
   };
 
   const wasRaw = stdin.isRaw;
@@ -198,7 +257,7 @@ export async function runSetupWizard(options: WizardOptions): Promise<SetupSelec
           step--;
           cursor = step === 1 ? profiles.findIndex(([name]) => name === profile) : 0;
         } else if (name === 'up' || name === 'down') {
-          const limit = step === 4 ? selection().modes.length + 2 : rows().length - 1;
+          const limit = [assistants.length, profiles.length, skills.length, 2, details().length][step]! - 1;
           cursor = Math.max(0, Math.min(limit, cursor + (name === 'down' ? 1 : -1)));
         } else if ((name === 'left' || name === 'right') && step === 2) {
           const item = skills[cursor]!;

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { profileModes } from '../dist/setup-wizard.js';
 import { PUBLIC_SKILLS } from '../dist/core/catalog.js';
+import { columns, fit, terminalText } from '../dist/terminal-style.js';
 
 test('profiles cover the catalog and use technology evidence for optional defaults', () => {
   const empty = { technologies: [], packageManagers: [] };
@@ -22,4 +23,11 @@ test('profiles cover the catalog and use technology evidence for optional defaul
   assert.equal(strict.get('quality-check'), 'required');
   assert.equal(strict.get('security-review'), 'required');
   assert.equal(profileModes('Custom', nodeProject).size, 0);
+});
+
+test('terminal width counts cells and clipping preserves style boundaries', () => {
+  assert.equal(columns('a界e\u0301'), 4);
+  assert.equal(columns('\x1b[36ma界\x1b[0m'), 3);
+  assert.equal(fit('\x1b[36ma界bc\x1b[0m', 4), '\x1b[36ma界…\x1b[0m');
+  assert.equal(terminalText('path\u001b[31m'), 'path?[31m');
 });

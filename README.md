@@ -25,7 +25,7 @@ Open a terminal in your project and run the guided installer. Use Node.js 22.20 
 npx coderitual init
 ```
 
-Choose your coding assistant, skills, and mode. You can also add specialist agents and configure a local MCP server. The upcoming terminal wizard adds engineering profiles, keyboard selection, and individual skill modes before confirmation.
+Choose your coding assistant, skills, and mode. You can also add specialist agents and configure a local MCP server. The upcoming terminal wizard adds a color-coded installation plan, engineering profiles, and keyboard setup.
 
 The CLI is distributed on [npm](https://www.npmjs.com/package/coderitual). To install the CLI directly from GitHub instead, use the following command with Git installed.
 
