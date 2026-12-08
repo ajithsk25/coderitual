@@ -43,7 +43,7 @@ The listing should include `SKILL.md`.
 
 For a guided install, run `node dist/cli.js interactive --project "/path/to/host"`. Use `node dist/cli.js list` to see all 12 skill names.
 
-The skills can operate without the CodeRitual runtime after installation. For direct invocation in your host, use `$project-discovery` in Codex or `/project-discovery` in Claude Code. See [compatibility notes](docs/compatibility.md) for the tested scope.
+The skills can operate without the CodeRitual runtime after installation. For optional tool access, see the [local MCP walkthrough](docs/local-tooling.md#local-mcp-server). For direct invocation in your host, use `$project-discovery` in Codex or `/project-discovery` in Claude Code. See [compatibility notes](docs/compatibility.md) for the tested scope.
 
 - [Requirements and roadmap](docs/requirements.md)
 - [Architecture](docs/architecture.md)

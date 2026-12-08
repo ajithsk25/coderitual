@@ -44,7 +44,18 @@ Configuration changes update one skill mode while preserving other supported set
 
 ## Local MCP server
 
-After building, configure your MCP host to launch `node` with the absolute path to `dist/mcp.js` and `--project` followed by the intended workspace. The process uses stdio only and does not open a network listener. Start one process per workspace.
+After installing dependencies, run this check from the CodeRitual checkout.
+
+```sh
+npm run build
+node --test --test-reporter=spec test/mcp.test.mjs
+```
+
+The two tests start the local server with the official SDK client. They verify tool discovery, a tool call, and workspace isolation. Expect two passing tests.
+
+![Terminal output showing the TypeScript build and two successful local MCP protocol tests.](images/terminal-mcp.png)
+
+For host use, configure your MCP host to launch `node` with the absolute path to `dist/mcp.js` and `--project` followed by the intended workspace. The process uses stdio only and does not open a network listener. Start one process per workspace. If you launch `dist/mcp.js` directly, it waits for MCP messages on stdin. Use the test above for an interactive terminal check.
 
 | Tool | Result |
 | --- | --- |
