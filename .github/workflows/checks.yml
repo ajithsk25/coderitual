@@ -55,3 +55,7 @@ jobs:
           for skill_dir in skills/*; do
             "$validator/skills-ref" validate "$skill_dir"
           done
+      - name: Validate evaluation datasets
+        run: |
+          python3 scripts/check_evals.py
+          python3 -B -m unittest discover -s scripts

@@ -1,0 +1,22 @@
+[
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Plan this permission change and give me measurable acceptance criteria."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Run the existing linter."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": true,
+    "query": "Outline a safe migration plan for readers that deploy at different times."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": false,
+    "query": "Review these changed lines for an authorization bug."
+  }
+]

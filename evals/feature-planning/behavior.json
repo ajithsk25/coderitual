@@ -1,0 +1,23 @@
+{
+  "skill_name": "feature-planning",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/service.md",
+      "prompt": "Plan billing manager export access. Keep this read-only.",
+      "expectations": [
+        "Cites the existing owner and response-key contracts.",
+        "Defines own-account and cross-account access tests and preserves owner access."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/migration.md",
+      "prompt": "Plan migration from format A to B during a rolling deployment.",
+      "expectations": [
+        "Identifies the mixed-version compatibility window.",
+        "Defers format B writes until old readers are gone and gives a rollback criterion."
+      ]
+    }
+  ]
+}
