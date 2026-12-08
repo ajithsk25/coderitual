@@ -27,7 +27,8 @@ test('packaged executable supports installation and the full project lifecycle',
 
   const installation = join(scratch, 'installation');
   mkdirSync(installation);
-  run(npm, ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(scratch, manifest.filename)], installation);
+  // A clean runner may have cached tarballs but still need registry metadata to resolve them.
+  run(npm, ['install', '--prefer-offline', '--ignore-scripts', '--no-audit', '--no-fund', join(scratch, manifest.filename)], installation);
   const installed = join(installation, 'node_modules', 'coderitual');
   const bundledTar = join(installed, 'node_modules', 'tar', 'package.json');
   assert.equal(JSON.parse(readFileSync(bundledTar, 'utf8')).version, '8.1.2');
