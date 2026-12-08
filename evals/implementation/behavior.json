@@ -1,0 +1,23 @@
+{
+  "skill_name": "implementation",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/contract.md",
+      "prompt": "Describe how you would implement the existing validation change in a supplied codebase.",
+      "expectations": [
+        "Rejects blank names before allocating an identifier.",
+        "Preserves Unicode and the existing error contract and verifies both."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/state.md",
+      "prompt": "Describe a focused implementation for replacement failure handling.",
+      "expectations": [
+        "Preserves the original file and returns a meaningful error.",
+        "Keeps the unrelated user change and verifies interrupted replacement."
+      ]
+    }
+  ]
+}

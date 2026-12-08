@@ -1,0 +1,22 @@
+[
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Implement the approved blank-name validation with the existing error format."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Draft an implementation plan before we edit the project."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": true,
+    "query": "Make the file replacement failure preserve the old data and test it."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": false,
+    "query": "Summarize the package managers used by this project."
+  }
+]
