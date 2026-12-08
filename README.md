@@ -26,14 +26,22 @@ git clone https://github.com/ajithsk25/coderitual.git
 cd coderitual
 npm ci --ignore-scripts
 npm run build
-node dist/cli.js interactive --project /path/to/host
 ```
 
-Use `node dist/cli.js list` for the catalog. To install one skill from public main without the interactive prompts, pass the intended host project and explicit approval.
+![Terminal output showing Node.js version, the Git clone, npm dependency installation, and a successful TypeScript build.](docs/images/terminal-build.png)
+
+To install one skill from public main, replace `/path/to/host` with the project where you want to use it. The `--yes` flag approves this install.
 
 ```sh
-node dist/cli.js install project-discovery --agent codex --project /path/to/host --yes
+node dist/cli.js install project-discovery --agent codex --project "/path/to/host" --yes
+ls "/path/to/host/.agents/skills/project-discovery"
 ```
+
+The listing should include `SKILL.md`.
+
+![Terminal output showing project-discovery installed in a disposable Codex project and SKILL.md present in its project skill directory.](docs/images/terminal-install.png)
+
+For a guided install, run `node dist/cli.js interactive --project "/path/to/host"`. Use `node dist/cli.js list` to see all 12 skill names.
 
 The skills can operate without the CodeRitual runtime after installation. For direct invocation in your host, use `$project-discovery` in Codex or `/project-discovery` in Claude Code. See [compatibility notes](docs/compatibility.md) for the tested scope.
 
