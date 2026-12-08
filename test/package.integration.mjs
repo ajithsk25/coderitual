@@ -118,4 +118,16 @@ test('packaged executable supports installation and the full project lifecycle',
   assert.equal(existsSync(join(claude, '.codex', 'config.toml')), false);
   assert.equal(existsSync(join(claude, '.claude', 'skills', 'project-discovery', 'SKILL.md')), false);
   assert.equal(existsSync(join(claude, '.agents', 'skills', 'project-discovery', 'SKILL.md')), false);
+
+  const portable = join(scratch, 'portable');
+  mkdirSync(portable);
+  const portableInit = ['init', '--project', portable, '--yes', '--agent', 'portable', ...source];
+  assert.match(cli([...portableInit, '--mcp'], { success: false }), /manual-integrations/);
+  assert.equal(existsSync(join(portable, '.coderitual')), false);
+  cli(portableInit);
+  cli(portableInit);
+  assert.ok(existsSync(join(portable, '.agents', 'skills', 'project-discovery', 'SKILL.md')));
+  for (const path of ['.codex', '.claude', '.mcp.json']) assert.equal(existsSync(join(portable, path)), false);
+  cli(['uninstall', '--project', portable, '--yes', ...source]);
+  assert.equal(existsSync(join(portable, '.agents', 'skills', 'project-discovery', 'SKILL.md')), false);
 });

@@ -208,6 +208,22 @@ def main():
             terminal.expect('"warnings"')
             terminal.finish(0)
             assert not SGR.search(terminal.output)
+        portable = workspace / "portable"
+        portable.mkdir()
+        with Terminal(portable, catalog) as terminal:
+            terminal.expect("Choose your assistants")
+            terminal.keys(b" \x1b[B\x1b[B \r")
+            terminal.expect("Choose an engineering profile")
+            terminal.keys(b"\r\r")
+            terminal.expect("settings to configure optional integrations")
+            terminal.keys(b"\r")
+            terminal.expect("Assistants  Other assistant")
+            terminal.keys(b"\r")
+            terminal.expect("CodeRitual is ready.")
+            terminal.finish(0)
+        assert (portable / ".agents/skills/project-discovery/SKILL.md").exists()
+        assert not (portable / ".codex").exists()
+
     print("Keyboard setup, back navigation, configuration, cancellation and failure passed.")
 
 

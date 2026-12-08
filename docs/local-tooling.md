@@ -19,7 +19,7 @@ Run the guided installer from the host project. CodeRitual uses the nearest Git 
 npx coderitual init
 ```
 
-Use `npx coderitual@0.2.0 init` to pin the CLI version. To use the repository’s default branch, run `npx github:ajithsk25/coderitual init` with Git installed. npm prepares the GitHub CLI in its cache, so that path may take longer on the first run. The default catalog uses the public CodeRitual GitHub repository and requires network access. Source selection is limited to that repository, optionally pinned to a ref, or an explicitly supplied absolute local catalog. No assistant sign-in is needed to run the installer.
+Use `npx coderitual@0.2.1 init` to pin the CLI version. To use the repository’s default branch, run `npx github:ajithsk25/coderitual init` with Git installed. npm prepares the GitHub CLI in its cache, so that path may take longer on the first run. The default catalog uses the public CodeRitual GitHub repository and requires network access. Source selection is limited to that repository, optionally pinned to a ref, or an explicitly supplied absolute local catalog. No assistant sign-in is needed to run the installer.
 
 For scripted setup, include `--yes` and set the assistant, skills, and mode explicitly. The example uses `both` and `--skill-modes`, which are available in v0.2.0 and later. Omit `--agents` or `--mcp` to leave that feature out. The two optional specialist agents bring in their referenced skills.
 
@@ -85,7 +85,7 @@ Live assistant runs remain deferred.
 
 ### Wizard screens
 
-Each image uses the ANSI output captured from the running CLI in a color-capable pseudo-terminal. The images apply a terminal palette and shorten the disposable project path. On smaller terminals the list scrolls and the controls wrap. Mode names and selection markers remain visible with `NO_COLOR`.
+The images show the v0.2.0 wizard. Each image uses the ANSI output captured from the running CLI in a color-capable pseudo-terminal. The images apply a terminal palette and shorten the disposable project path. On smaller terminals the list scrolls and the controls wrap. Mode names and selection markers remain visible with `NO_COLOR`.
 
 **1. Assistants**
 
@@ -109,7 +109,21 @@ Each image uses the ANSI output captured from the running CLI in a color-capable
 
 ![The final review shows selected assistants, the skill modes, optional extensions, and the catalog.](images/terminal-wizard-review.png)
 
+## Other coding assistants
+
+Choose **Other assistant** in the v0.2.1 or later wizard, or pass `--agent portable` to scripted setup. This installs the same skill files under `.agents/skills` without creating assistant-specific settings. Use your assistant’s skill discovery settings to load that directory or import the individual `SKILL.md` files. Check its documentation for the supported locations. Assistant-specific discovery and invocation require verification in that client.
+
 ## Local MCP server
+
+MCP gives an assistant structured, read-only answers about the current project and its CodeRitual configuration. For example, an assistant can ask what package manager the project uses or which skill modes are set. Use this when your assistant supports local stdio MCP and you want it to query that information directly. Skills are usable independently.
+
+For other MCP clients, set the server command to `npx` with these arguments in the client’s local stdio configuration.
+
+```text
+--yes --package coderitual@0.2.0 coderitual-mcp --project /absolute/path/to/project
+```
+
+The server exposes only the workspace passed at startup. The initial npm fetch for the launcher may require network access.
 
 Choose local MCP during `init` or use `--mcp`. The installer adds a CodeRitual stdio entry to `.codex/config.toml` or `.mcp.json` and preserves existing server settings. It reports a conflict if an existing CodeRitual entry belongs to the project. The launcher points to the installed package and the selected workspace. If the npx cache or Node installation moves, run `doctor` and repeat `init --mcp` to refresh the launcher.
 

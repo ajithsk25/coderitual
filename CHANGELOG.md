@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.1
+
+- Added portable project skill setup for other assistants and documented manual local MCP setup.
+
 ## 0.2.0
 
 - Added a keyboard-driven setup wizard with engineering profiles, technology-aware defaults, per-skill modes, and installation for both assistant layouts. Scripted setup supports individual mode overrides.

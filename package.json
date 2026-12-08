@@ -1,6 +1,6 @@
 {
   "name": "coderitual",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Deterministic local utilities for the CodeRitual skill catalog",
   "keywords": [
     "agent-skills",
