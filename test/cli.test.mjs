@@ -101,4 +101,24 @@ test('host skill symlinks and arbitrary catalog sources are rejected before copy
   assert.match(attempt.stderr, /unsafe-path/);
   const remote = run(root, ['install', 'code-review', '--source', 'https://example.invalid/catalog', '--yes']);
   assert.match(remote.stderr, /invalid-source/);
+  const unscoped = run(root, ['install', 'code-review', '--source',
+    'https://github.com/ajithsk25/coderitual/tree/../skills', '--yes']);
+  assert.match(unscoped.stderr, /invalid-source/);
+});
+
+test('interactive installation shows a scoped plan and respects cancellation', async (t) => {
+  const root = await workspace(t);
+  const source = await workspace(t);
+  await mkdir(join(source, 'testing'));
+  const instructions = '---\nname: testing\ndescription: Local catalog fixture.\n---\n';
+  await writeFile(join(source, 'testing', 'SKILL.md'), instructions);
+  const installed = join(root, '.agents', 'skills', 'testing', 'SKILL.md');
+  const args = ['interactive', '--source', source];
+  const declined = run(root, args, 'install\ntesting\ncodex\nno\n');
+  assert.equal(declined.status, 0, declined.stderr);
+  assert.match(declined.stdout, /Install testing for codex/);
+  await assert.rejects(readFile(installed), { code: 'ENOENT' });
+  const confirmed = run(root, args, 'install\ntesting\ncodex\nyes\n');
+  assert.equal(confirmed.status, 0, confirmed.stderr);
+  assert.equal(await readFile(installed, 'utf8'), instructions);
 });

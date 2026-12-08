@@ -13,14 +13,22 @@
     "test": "npm run build && node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "skills": "1.10.1",
-    "yaml": "2.9.0"
+    "yaml": "2.9.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.20.7",
     "typescript": "5.9.3"
   },
   "bin": {
-    "coderitual": "dist/cli.js"
+    "coderitual": "dist/cli.js",
+    "coderitual-mcp": "dist/mcp.js"
+  },
+  "overrides": {
+    "skills": {
+      "tar": "8.1.2"
+    }
   }
 }

@@ -24,3 +24,5 @@ claude -p --output-format stream-json --verbose --no-session-persistence \
 ```
 
 Before scoring activation, verify that the stream's initialization event registers the expected project skills. Score native `Skill` calls separately from direct file reads. On CLI 2.1.337 the earlier restricted test setup omitted the catalog from the native registry. Its results describe that restricted setup.
+
+The earlier client behavior evidence covers the original catalog. The expanded twelve-skill catalog, compiled CLI, MCP server, and agent templates have deterministic verification only. For the deferred host checks, see the [evaluation guide](evaluation.md).
