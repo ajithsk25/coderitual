@@ -1,6 +1,6 @@
 # v0.1.0 release preparation
 
-The local release candidate includes five portable skills. Public distribution requires maintainer approval and evidence from the public catalog and hosted CI.
+The project publishes a portable skill catalog. Earlier v0.1.0 evidence covers the five-skill candidate, and expanded catalog checks are tracked in the [requirements checklist](requirements.md). Public distribution requires maintainer approval and evidence from the public catalog and hosted CI.
 
 ## Approved project metadata
 

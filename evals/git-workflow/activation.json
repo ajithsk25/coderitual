@@ -1,0 +1,22 @@
+[
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Prepare a scoped feature commit and pull request without disturbing other changes."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Explain what framework the repository uses."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": true,
+    "query": "Verify the pull request head and gates before merging."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": false,
+    "query": "Find correctness issues in this diff."
+  }
+]
