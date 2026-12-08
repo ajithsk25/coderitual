@@ -11,3 +11,5 @@ Review commands and scope before running project scripts or scanners. Audits may
 See the [distribution decision](adr/0001-skill-layout-and-distribution.md).
 
 The [local tooling and agent composition decision](adr/0002-local-tooling-and-agent-composition.md) covers the later CLI, MCP, shared core and optional host agents. The [requirements checklist](requirements.md) records their implementation and verification status.
+
+The [deterministic core](local-tooling.md) implements the shared inspection and configuration boundary. Its results are local evidence and never confer permission to run commands.

@@ -12,3 +12,4 @@
 - Added feature-planning and implementation, with portable behavior cases and deterministic dataset validation.
 - Added security-review, testing, and debugging with deterministic fixture validation.
 - Added git-workflow and release-readiness to complete the 12-skill catalog.
+- Added a typed deterministic core for workspace discovery, tool evidence, and versioned configuration.
