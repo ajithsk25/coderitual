@@ -10,7 +10,7 @@ const repository = fileURLToPath(new URL('..', import.meta.url));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
 function run(command, args, cwd, { input, success = true } = {}) {
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8', input, timeout: 45_000 });
+  const result = spawnSync(command, args, { cwd, env: { ...process.env, CODEX_HOME: join(cwd, 'unused-codex-home') }, encoding: 'utf8', input, timeout: 45_000 });
   assert.ifError(result.error);
   assert.equal(result.status === 0, success, result.stdout + result.stderr);
   return result.stdout + result.stderr;

@@ -59,7 +59,9 @@ function matchesSource(root: string, source: string, entry: InstalledSkillInfo):
 
 function installedFor(root: string, entry: InstalledSkillInfo, agent: Agent): boolean {
   const expected = join(root, agent === 'codex' ? '.agents' : '.claude', 'skills', entry.name);
-  return entry.targets.some((target) => resolve(root, target.path) === expected);
+  // Upstream may omit canonical readers when no assistant is installed on the machine.
+  return (entry.status !== 'missing' && resolve(root, entry.path) === expected) ||
+    entry.targets.some((target) => resolve(root, target.path) === expected);
 }
 
 /** Show project skill ownership and installed targets without exposing descriptions or path data. */
