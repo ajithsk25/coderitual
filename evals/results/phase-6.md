@@ -136,3 +136,7 @@ Codex reported 2,219,450 input tokens, including 1,957,120 cached, and 11,132 ou
 ### Public main activation follow-up
 
 On public revision `88a34d2`, reran the three Codex positive prompts that missed the target in the final-candidate matrix. All three sessions completed. None exposed a confirmed target skill-file read under the existing scoring criterion. The native Claude cases blocked by its usage limit were not rerun during this follow-up.
+
+### Explicit Codex release smoke test
+
+Five fresh Codex sessions exercised one explicit behavior case per skill in disposable fixtures. All five read their target instructions. Discovery mapped the workspace and its CI coverage, quality-check ran the scoped web target, code-review flagged the pricing regression, dependency-audit separated a synthetic advisory from an available update, and engineering-workflow stayed planning-only. The smoke test verifies direct use. The previously observed automatic activation misses remain recorded above. Claude was deferred at the maintainer’s request.
