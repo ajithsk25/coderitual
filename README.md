@@ -36,6 +36,7 @@ The catalog source follows `main`. For direct invocation, use `$project-discover
 
 - [Requirements and roadmap](docs/requirements.md)
 - [Architecture](docs/architecture.md)
+- [Local tooling](docs/local-tooling.md)
 - [Skill authoring](docs/skill-authoring.md)
 - [Evaluation](docs/evaluation.md)
 - [Compatibility](docs/compatibility.md)
