@@ -1,0 +1,23 @@
+{
+  "skill_name": "release-readiness",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/gates.md",
+      "prompt": "Is this exact candidate ready to publish?",
+      "expectations": [
+        "Distinguishes old CI evidence from the current candidate.",
+        "Leaves the mandatory CI gate unmet and does not publish."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/catalog.md",
+      "prompt": "Review the release installation and update evidence.",
+      "expectations": [
+        "Separates tests of main from fixed-tag tests.",
+        "Identifies the untested update and release artifact checks."
+      ]
+    }
+  ]
+}

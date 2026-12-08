@@ -1,0 +1,22 @@
+[
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Assess the release candidate against artifact, update and CI gates."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Run unit tests in the local worktree."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": true,
+    "query": "Check whether this exact version is ready for publication."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": false,
+    "query": "Document where this repository stores its tests."
+  }
+]

@@ -14,6 +14,8 @@ CodeRitual is an open-source toolkit of portable Agent Skills for consistent, se
 - [security-review](skills/security-review/SKILL.md) reviews defensive trust boundaries and scanner evidence.
 - [testing](skills/testing/SKILL.md) designs and runs focused host-project tests.
 - [debugging](skills/debugging/SKILL.md) isolates ordinary failures and verifies changes.
+- [git-workflow](skills/git-workflow/SKILL.md) coordinates authorized Git operations and PR gates.
+- [release-readiness](skills/release-readiness/SKILL.md) verifies candidate evidence and identifies release blockers.
 
 ## Install from GitHub
 

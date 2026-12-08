@@ -11,3 +11,4 @@
 - Added the Apache License 2.0 and recorded the approved project metadata for v0.1.0.
 - Added feature-planning and implementation, with portable behavior cases and deterministic dataset validation.
 - Added security-review, testing, and debugging with deterministic fixture validation.
+- Added git-workflow and release-readiness to complete the 12-skill catalog.
