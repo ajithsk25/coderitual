@@ -31,4 +31,4 @@ The public branch was first pushed at `6523ebd`. The catalog smoke test used the
 
 ## npm distribution
 
-The `coderitual` package name returned a public npm registry 404 on December 8, 2026. The name has not been reserved. The `0.1.0` candidate is prepared locally and npm publication requires separate approval. Verify registry availability and install the exact published version in a clean project after publication.
+The [npm registry](https://www.npmjs.com/package/coderitual) serves `0.1.0` under the `latest` tag. The unversioned command `npx coderitual init` was verified in a clean project. For subsequent npm releases, verify both the exact version and the default install path. GitHub release tags use a separate release process.

@@ -19,21 +19,21 @@ CodeRitual is an open-source toolkit of portable Agent Skills for consistent, se
 
 ## Install project skills
 
-Open a terminal in your project and run the guided installer. Use Node.js 22.20 or newer and Git.
-
-```sh
-npx github:ajithsk25/coderitual init
-```
-
-Choose Codex or Claude Code, the skills you want, and a mode. You can also add specialist agents and configure a local MCP server. Review the project path and installation plan before confirming.
-
-Once the npm package is published, the same setup will be available through:
+Open a terminal in your project and run the guided installer. Use Node.js 22.20 or newer.
 
 ```sh
 npx coderitual init
 ```
 
-See the [installation and maintenance guide](docs/local-tooling.md) for scripted setup, individual skill commands, and MCP. See the [compatibility notes](docs/compatibility.md) for the verified scope. For development setup, see [Contributing](CONTRIBUTING.md#development-setup).
+Choose your coding assistant, skills, and mode. You can also add specialist agents and configure a local MCP server. The upcoming terminal wizard adds engineering profiles, keyboard selection, and individual skill modes before confirmation.
+
+The CLI is distributed on [npm](https://www.npmjs.com/package/coderitual). To install the CLI directly from GitHub instead, use the following command with Git installed.
+
+```sh
+npx github:ajithsk25/coderitual init
+```
+
+See [Run skills from the terminal](docs/local-tooling.md#run-skills-from-the-terminal) for mode examples and screenshots. See the [installation and maintenance guide](docs/local-tooling.md) for scripted setup, individual skill commands, and MCP. See the [compatibility notes](docs/compatibility.md) for the verified scope. For development setup, see [Contributing](CONTRIBUTING.md#development-setup).
 
 - [Requirements and roadmap](docs/requirements.md)
 - [Architecture](docs/architecture.md)

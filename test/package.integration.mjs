@@ -51,11 +51,12 @@ test('packaged executable supports installation and the full project lifecycle',
   writeFileSync(instructions, 'Host instructions\n');
   writeFileSync(config, original);
   const source = ['--source', catalog];
-  const init = ['init', '--yes', '--agent', 'codex', '--skills', 'project-discovery', '--mode', 'required', '--agents', '--mcp', ...source];
+  const init = ['init', '--yes', '--agent', 'codex', '--skills', 'project-discovery', '--mode', 'required', '--skill-modes', 'code-review=manual', '--agents', '--mcp', ...source];
   assert.match(run(process.execPath, [executable, ...init], nested), /setup complete/);
   const hostConfig = join(host, '.coderitual', 'config.yaml');
   const installedSkill = join(host, '.agents', 'skills', 'project-discovery', 'SKILL.md');
-  assert.match(readFileSync(hostConfig, 'utf8'), /required/);
+  assert.match(readFileSync(hostConfig, 'utf8'), /project-discovery: required/);
+  assert.match(readFileSync(hostConfig, 'utf8'), /code-review: manual/);
   assert.match(readFileSync(config, 'utf8'), /\[mcp_servers.coderitual\]/);
   const firstConfig = readFileSync(config, 'utf8');
   cli(init);
@@ -86,16 +87,35 @@ test('packaged executable supports installation and the full project lifecycle',
   const existing = { mcpServers: { other: { command: 'example' } } };
   writeFileSync(mcp, JSON.stringify(existing));
   const guided = ['init', '--project', claude, ...source];
-  const choices = 'claude-code\nproject-discovery\ndisabled\nno\nyes\n';
+  const choices = 'both\nproject-discovery,quality-check,code-review,dependency-audit\nno\nyes\nauto\nrequired\nmanual\ndisabled\n';
   cli(guided, { input: choices + 'no\n' });
   assert.deepEqual(JSON.parse(readFileSync(mcp, 'utf8')), existing);
   assert.equal(existsSync(join(claude, '.coderitual')), false);
   assert.match(cli(guided, { input: choices + 'yes\n' }), /setup complete/);
-  assert.match(readFileSync(join(claude, '.coderitual', 'config.yaml'), 'utf8'), /disabled/);
+  for (const path of ['.agents', '.claude']) {
+    assert.ok(existsSync(join(claude, path, 'skills', 'project-discovery', 'SKILL.md')));
+  }
+  assert.match(readFileSync(join(claude, '.codex', 'config.toml'), 'utf8'), /mcp_servers.coderitual/);
+  const configured = readFileSync(join(claude, '.coderitual', 'config.yaml'), 'utf8');
+  for (const pair of ['project-discovery: auto', 'quality-check: required', 'code-review: manual', 'dependency-audit: disabled']) {
+    assert.ok(configured.includes(pair), pair);
+  }
+  assert.match(cli(['init', '--project', claude, '--yes', '--skill-modes', 'code-review=required', ...source],
+    { success: false }), /only for skills selected/);
   assert.deepEqual(JSON.parse(readFileSync(mcp, 'utf8')).mcpServers.other, existing.mcpServers.other);
+  const secondary = join(claude, '.claude', 'skills', 'code-review', 'SKILL.md');
+  const secondaryOriginal = readFileSync(secondary, 'utf8');
+  writeFileSync(secondary, secondaryOriginal + '\nLocal review rules.\n');
+  assert.match(cli(['update', 'code-review', '--project', claude, '--yes', ...source], { success: false }), /modified/);
+  assert.match(cli(['remove', 'code-review', '--project', claude, '--yes', ...source], { success: false }), /modified/);
+  assert.match(readFileSync(secondary, 'utf8'), /Local review rules/);
+  writeFileSync(secondary, secondaryOriginal);
   const edited = JSON.parse(readFileSync(mcp, 'utf8'));
   edited.mcpServers.coderitual.command = 'user-edited';
   writeFileSync(mcp, JSON.stringify(edited));
   cli(['uninstall', '--project', claude, '--yes', ...source]);
   assert.deepEqual(JSON.parse(readFileSync(mcp, 'utf8')), edited);
+  assert.equal(existsSync(join(claude, '.codex', 'config.toml')), false);
+  assert.equal(existsSync(join(claude, '.claude', 'skills', 'project-discovery', 'SKILL.md')), false);
+  assert.equal(existsSync(join(claude, '.agents', 'skills', 'project-discovery', 'SKILL.md')), false);
 });

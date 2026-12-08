@@ -66,4 +66,5 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm test
+          python3 test/wizard-pty.py
           npm run test:package

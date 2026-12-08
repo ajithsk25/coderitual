@@ -2,6 +2,15 @@
   "name": "coderitual",
   "version": "0.1.0",
   "description": "Deterministic local utilities for the CodeRitual skill catalog",
+  "keywords": [
+    "agent-skills",
+    "agentic-ai",
+    "codex",
+    "claude-code",
+    "software-engineering",
+    "developer-tools",
+    "mcp"
+  ],
   "license": "Apache-2.0",
   "type": "module",
   "engines": {

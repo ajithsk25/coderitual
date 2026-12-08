@@ -2,7 +2,7 @@
 import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { stdin, stdout } from 'node:process';
+import { env, stdin, stdout } from 'node:process';
 import { isPublicSkill, PUBLIC_SKILLS } from './core/catalog.js';
 import type { PublicSkill } from './core/catalog.js';
 import { CONFIG_PATH, readProjectConfig, SKILL_MODES } from './core/config.js';
@@ -16,8 +16,11 @@ import {
 import type { Agent } from './skill-installation.js';
 import { AGENT_SKILLS, hostSetupStatus, planHostSetup, uninstallHostSetup } from './host-setup.js';
 
+import { runSetupWizard } from './setup-wizard.js';
+import type { SetupSelection } from './setup-wizard.js';
+
 const help = [
-  'coderitual init [--agent codex|claude-code] [--skills LIST|all] [--mode MODE] [--agents] [--mcp] [--project PATH] [--yes]',
+  'coderitual init [--agent codex|claude-code|both] [--skills LIST|all] [--mode MODE] [--skill-modes SKILL=MODE,...] [--agents] [--mcp] [--project PATH] [--yes]',
   'coderitual list',
   'coderitual status|doctor [--project PATH] [--source CATALOG]',
   'coderitual update SKILL|all [--project PATH] [--source CATALOG] --yes',
@@ -51,14 +54,6 @@ function skillList(value: string): PublicSkill[] {
   return value === 'all' ? [...PUBLIC_SKILLS] : [...new Set(value.split(',').map((part) => skill(part.trim())))];
 }
 
-interface Preferences {
-  agent: Agent;
-  skills: PublicSkill[];
-  mode: SkillMode;
-  agents: boolean;
-  mcp: boolean;
-}
-
 async function inTerminal<T>(operation: (prompt: (question: string) => Promise<string>) => Promise<T>): Promise<T> {
   const input = createInterface({ input: stdin, output: stdout, terminal: Boolean(stdin.isTTY) });
   const lines = input[Symbol.asyncIterator]();
@@ -74,53 +69,108 @@ async function inTerminal<T>(operation: (prompt: (question: string) => Promise<s
   }
 }
 
-async function initialize(root: string, source: string, options: Preferences): Promise<void> {
+async function initialize(root: string, source: string, options: SetupSelection, progress?: (message: string) => void): Promise<void> {
   await withMutationLock(root, '.coderitual-setup.lock', async () => {
     await localEntry(join(root, '.coderitual'));
     await localEntry(join(root, CONFIG_PATH));
     await readProjectConfig(root);
-    const prepareHost = await planHostSetup(root, options.agent, options.agents, options.mcp);
-    await pendingSkills(root, source, options.skills, options.agent);
-    await installSkills(root, source, options.skills, options.agent);
-    await configureSkills(root, options.skills, options.mode);
+    progress?.('Checking project destinations…');
+    const prepareHost = await planHostSetup(root, options.hosts, options.agents, options.mcp);
+    const skills = options.modes.map(([name]) => name);
+    for (const host of options.hosts) await pendingSkills(root, source, skills, host);
+    for (const host of options.hosts) {
+      progress?.('Installing skills for ' + host + '…');
+      await installSkills(root, source, skills, host);
+    }
+    progress?.('Saving skill modes and optional extensions…');
+    await configureSkills(root, options.modes);
     await prepareHost();
   });
 }
 
 async function init(root: string, source: string, values: {
-  yes?: boolean; agent?: string; skills?: string; mode?: string; agents?: boolean; mcp?: boolean;
+  yes?: boolean; agent?: string; skills?: string; mode?: string; 'skill-modes'?: string; agents?: boolean; mcp?: boolean;
 }): Promise<void> {
   const guessedClient = await localEntry(join(root, '.claude')) && !await localEntry(join(root, '.codex'))
     ? 'claude-code' : 'codex';
-  const approve = async (preferences: Preferences, confirm?: (plan: string) => Promise<string>): Promise<void> => {
-    if (preferences.agents) preferences.skills = [...new Set([...preferences.skills, ...AGENT_SKILLS])];
+  const { config } = await readProjectConfig(root);
+  const defaultMode = values.mode === undefined ? undefined : mode(values.mode);
+  const overrides = new Map<PublicSkill, SkillMode>();
+  if (values['skill-modes'] !== undefined) {
+    for (const assignment of values['skill-modes'].split(',')) {
+      const [name, selected, ...extra] = assignment.trim().split('=');
+      const key = skill(name);
+      if (extra.length || overrides.has(key)) {
+        throw new CoreError('invalid-skill-modes', 'Give each skill one mode using SKILL=MODE.');
+      }
+      overrides.set(key, mode(selected));
+    }
+  }
+
+  const setup = async (prompt?: (question: string) => Promise<string>): Promise<void> => {
+    if (prompt) {
+      const report = await discoverWorkspace(root);
+      const signals = [...new Set([...report.technologies, ...report.packageManagers].map(({ name }) => name))];
+      stdout.write('CodeRitual setup\nProject: ' + root + '\nDetected: ' + (signals.join(', ') || 'No technology signals') + '\n');
+    }
+    const assistant = values.agent ?? (await prompt?.('Assistant: codex, claude-code, or both [' + guessedClient + '].') || guessedClient);
+    const hosts: Agent[] = assistant === 'both' ? ['codex', 'claude-code'] : [agentName(assistant)];
+    if (prompt && !values.skills) stdout.write(PUBLIC_SKILLS.join(', ') + '\n');
+    let selected = skillList(values.skills ?? (await prompt?.('Choose comma-separated skills or all [project-discovery].') || 'project-discovery'));
+    const agents = values.agents ?? (await prompt?.('Install optional specialist agents? [no]')) === 'yes';
+    const mcp = values.mcp ?? (await prompt?.('Configure the local MCP server? [no]')) === 'yes';
+    if (agents) selected = [...new Set([...selected, ...AGENT_SKILLS])];
+    if ([...overrides.keys()].some((name) => !selected.includes(name))) {
+      throw new CoreError('invalid-skill-modes', 'Set modes only for skills selected for this installation.');
+    }
+
+    const modes: SetupSelection['modes'] = [];
+    if (prompt) stdout.write('Skill modes: auto, required, manual, disabled. Press Enter to keep the shown mode.\n');
+    for (const name of selected) {
+      const fallback = defaultMode ?? config.skills[name] ?? 'auto';
+      const override = overrides.get(name);
+      const response = override ?? await prompt?.('  ' + name + ' [' + fallback + ']');
+      modes.push([name, response ? mode(response) : fallback]);
+    }
     const plan = [
-      'Project: ' + root, 'Assistant: ' + preferences.agent, 'Skills: ' + preferences.skills.join(', '),
-      'Mode: ' + preferences.mode, 'Specialist agents: ' + (preferences.agents ? 'yes' : 'no'),
-      'Local MCP configuration: ' + (preferences.mcp ? 'yes' : 'no'),
+      'Project: ' + root, 'Assistants: ' + hosts.join(', '), 'Skill modes:',
+      ...modes.map(([name, selectedMode]) => '  ' + name + ': ' + selectedMode),
+      'Specialist agents: ' + (agents ? 'yes' : 'no'),
+      'Local MCP configuration: ' + (mcp ? 'yes' : 'no'),
       'Catalog: ' + source + (source.startsWith('https:') ? ' (network access on install)' : ''),
     ].join('\n');
     stdout.write(plan + '\n');
-    if (confirm && await confirm('Type yes to apply this plan.') !== 'yes') return;
-    await initialize(root, await catalogSource(source), preferences);
+    if (prompt && await prompt('Type yes to apply this plan.') !== 'yes') return;
+    await initialize(root, await catalogSource(source), { hosts, modes, agents, mcp });
     stdout.write('CodeRitual setup complete.\n');
   };
-  if (values.yes) {
-    await approve({
-      agent: agentName(values.agent ?? guessedClient), skills: skillList(values.skills ?? 'project-discovery'),
-      mode: mode(values.mode ?? 'auto'), agents: values.agents ?? false, mcp: values.mcp ?? false,
+  if (!values.yes && stdin.isTTY && stdout.isTTY && env.TERM !== 'dumb') {
+    const assistant = values.agent ?? guessedClient;
+    const report = await discoverWorkspace(root);
+    const plan = await runSetupWizard({
+      root, source, report, hosts: assistant === 'both' ? ['codex', 'claude-code'] : [agentName(assistant)],
+      ...(values.skills === undefined ? {} : { selected: skillList(values.skills) }),
+      ...(defaultMode === undefined ? {} : { defaultMode }),
+      saved: config.skills, overrides, agents: values.agents ?? false, mcp: values.mcp ?? false,
     });
+    if (!plan) {
+      stdout.write('Setup cancelled. No project changes were made.\n');
+      return;
+    }
+    try {
+      await initialize(root, await catalogSource(source), plan, (message) => stdout.write('  ' + message + '\n'));
+    } catch (error) {
+      if (!(error instanceof CoreError)) throw error;
+      process.exitCode = 1;
+      console.error('Setup stopped (' + error.code + '). ' + error.message + ' Check npx coderitual status before retrying.');
+      return;
+    }
+    stdout.write('\nCodeRitual is ready. Installed ' + plan.modes.length + ' skills for ' + plan.hosts.join(', ') + '.\n' +
+      '  Next: open your assistant in this project or run npx coderitual status.\n');
     return;
   }
-  await inTerminal(async (prompt) => {
-    const agent = agentName(values.agent ?? ((await prompt('Assistant: codex or claude-code [' + guessedClient + '].')) || guessedClient));
-    stdout.write(PUBLIC_SKILLS.join(', ') + '\n');
-    const skills = skillList(values.skills ?? ((await prompt('Choose comma-separated skills or all [project-discovery].')) || 'project-discovery'));
-    const selectedMode = mode(values.mode ?? ((await prompt('Mode: auto, required, manual, or disabled [auto].')) || 'auto'));
-    const agents = values.agents ?? (await prompt('Install optional specialist agents? [no]')) === 'yes';
-    const mcp = values.mcp ?? (await prompt('Configure the local MCP server? [no]')) === 'yes';
-    await approve({ agent, skills, mode: selectedMode, agents, mcp }, prompt);
-  });
+  if (values.yes) await setup();
+  else await inTerminal(setup);
 }
 
 async function uninstall(root: string, source: string): Promise<void> {
@@ -201,7 +251,7 @@ async function main(): Promise<void> {
       options: {
         help: { type: 'boolean' }, project: { type: 'string' }, source: { type: 'string' },
         agent: { type: 'string' }, yes: { type: 'boolean' }, skills: { type: 'string' },
-        mode: { type: 'string' }, agents: { type: 'boolean' }, mcp: { type: 'boolean' },
+        mode: { type: 'string' }, 'skill-modes': { type: 'string' }, agents: { type: 'boolean' }, mcp: { type: 'boolean' },
       },
     });
   } catch {
@@ -213,7 +263,7 @@ async function main(): Promise<void> {
   if (extra.length || (preference && command !== 'configure') ||
       (name && ['list', 'inspect', 'interactive', 'init', 'status', 'doctor', 'uninstall'].includes(command)) ||
       (values.agent && !['install', 'init'].includes(command)) ||
-      ((values.skills || values.mode || values.agents || values.mcp) && command !== 'init') ||
+      ((values.skills || values.mode || values['skill-modes'] !== undefined || values.agents || values.mcp) && command !== 'init') ||
       (values.source && !['install', 'remove', 'interactive', 'init', 'status', 'doctor', 'update', 'uninstall'].includes(command))) {
     throw new CoreError('invalid-arguments', 'Unexpected command argument. Use --help.');
   }

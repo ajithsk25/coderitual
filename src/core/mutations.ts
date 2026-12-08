@@ -42,11 +42,11 @@ export async function withMutationLock<T>(directory: string, filename: string, o
 
 /** Write one mode atomically, preserving supported preferences and YAML comments. */
 export async function configureSkill(root: string, name: PublicSkill, mode: SkillMode): Promise<void> {
-  await configureSkills(root, [name], mode);
+  await configureSkills(root, [[name, mode]]);
 }
 
-/** Apply one mode to selected skills in a single atomic edit. */
-export async function configureSkills(root: string, names: readonly PublicSkill[], mode: SkillMode): Promise<void> {
+/** Apply individual modes to selected skills in a single atomic edit. */
+export async function configureSkills(root: string, modes: ReadonlyArray<readonly [PublicSkill, SkillMode]>): Promise<void> {
   const folder = join(root, '.coderitual');
   const entry = await localEntry(folder);
   if (entry && !entry.isDirectory()) {
@@ -63,9 +63,9 @@ export async function configureSkills(root: string, names: readonly PublicSkill[
     if (existing && !existing.isFile()) throw new CoreError('unsafe-path', 'Expected a regular configuration file.');
     const source = existing ? await readWorkspaceFile(root, CONFIG_PATH, 32 * 1024) : 'version: 1\n';
     const config = parseProjectConfig(source);
-    if (names.every((name) => config.skills[name] === mode)) return;
+    if (modes.every(([name, mode]) => config.skills[name] === mode)) return;
     const document = parseDocument(source);
-    for (const name of names) document.setIn(['skills', name], mode);
+    for (const [name, mode] of modes) document.setIn(['skills', name], mode);
     const updated = document.toString();
     parseProjectConfig(updated);
 
