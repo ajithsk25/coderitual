@@ -2,7 +2,7 @@
 
 **Make good engineering a habit.**
 
-CodeRitual is a planned open-source toolkit of portable Agent Skills for consistent, secure, and verifiable software engineering. It is designed to reuse the tools and conventions already present in each project.
+CodeRitual is an open-source toolkit of portable Agent Skills for consistent, secure, and verifiable software engineering. It is designed to reuse the tools and conventions already present in each project.
 
 - [project-discovery](skills/project-discovery/SKILL.md) maps a repository and its engineering tools from local evidence.
 - [quality-check](skills/quality-check/SKILL.md) runs and reports existing project checks.
@@ -20,4 +20,6 @@ Each phase requires separate review and approval.
 - [Security](SECURITY.md)
 - [Release preparation](docs/release.md)
 
-The project license and public release are pending maintainer approval.
+## License
+
+Copyright 2026 Ajith Sreedharan. Licensed under the [Apache License 2.0](LICENSE).

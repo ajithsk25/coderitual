@@ -7,3 +7,4 @@
 - Added the quality-check skill and evaluation cases for scoped checks, failures, and side effects.
 - Added the dependency-audit skill and evaluation cases for offline evidence and restricted registry access.
 - Added engineering-workflow with task-specific completion criteria, optional project preferences, and bounded corrections.
+- Added the Apache License 2.0 and recorded the approved project metadata for v0.1.0.
