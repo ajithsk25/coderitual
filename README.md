@@ -25,7 +25,7 @@ Open a terminal in your project and run the guided installer. Use Node.js 22.20 
 npx coderitual init
 ```
 
-Choose your coding assistant, skills, and mode. You can also add specialist agents and configure a local MCP server. The upcoming terminal wizard adds a color-coded installation plan, engineering profiles, and keyboard setup.
+Choose your coding assistant, skills, and mode. You can also add specialist agents and configure a local MCP server. The terminal wizard in v0.2.0 adds a color-coded installation plan, engineering profiles, and keyboard setup.
 
 The CLI is distributed on [npm](https://www.npmjs.com/package/coderitual). To install the CLI directly from GitHub instead, use the following command with Git installed.
 
@@ -33,7 +33,7 @@ The CLI is distributed on [npm](https://www.npmjs.com/package/coderitual). To in
 npx github:ajithsk25/coderitual init
 ```
 
-See [Run skills from the terminal](docs/local-tooling.md#run-skills-from-the-terminal) for mode examples and screenshots. See the [installation and maintenance guide](docs/local-tooling.md) for scripted setup, individual skill commands, and MCP. See the [compatibility notes](docs/compatibility.md) for the verified scope. For development setup, see [Contributing](CONTRIBUTING.md#development-setup).
+See [Run skills from the terminal](https://github.com/ajithsk25/coderitual/blob/main/docs/local-tooling.md#run-skills-from-the-terminal) for mode examples and screenshots. See the [installation and maintenance guide](https://github.com/ajithsk25/coderitual/blob/main/docs/local-tooling.md) for scripted setup, individual skill commands, and MCP. See the [compatibility notes](docs/compatibility.md) for the verified scope. For development setup, see [Contributing](CONTRIBUTING.md#development-setup).
 
 - [Requirements and roadmap](docs/requirements.md)
 - [Architecture](docs/architecture.md)
