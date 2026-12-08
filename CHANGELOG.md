@@ -13,3 +13,4 @@
 - Added security-review, testing, and debugging with deterministic fixture validation.
 - Added git-workflow and release-readiness to complete the 12-skill catalog.
 - Added a typed deterministic core for workspace discovery, tool evidence, and versioned configuration.
+- Added an interactive project-scoped CLI for catalog installs, removal, inspection, and individual skill modes.

@@ -28,3 +28,5 @@ max_correction_attempts: 1
 | `max_correction_attempts` | A nonnegative integer counting fix-and-recheck cycles after initial verification. The default is one. |
 
 If a version 1 field is invalid, report it and use the default for that field. Omitted skill modes default to `auto`. Other omitted preferences come from repository policy and task scope. Leave project files unchanged when interpreting preferences.
+
+The optional CodeRitual CLI can edit one skill mode after confirmation. Its deterministic reader rejects invalid or unsupported configuration rather than editing it or applying partial defaults. The workflow guidance above still applies when an assistant interprets the file without the CLI.
