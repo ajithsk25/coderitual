@@ -1,6 +1,6 @@
 import { constants } from 'node:fs';
-import { open, realpath, stat } from 'node:fs/promises';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { lstat, open, realpath, stat } from 'node:fs/promises';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 export const EVIDENCE_LIMIT = 128 * 1024;
 
@@ -66,5 +66,24 @@ export async function readWorkspaceFile(root: string, path: string, limit = EVID
     return Buffer.concat(chunks).toString('utf8');
   } finally {
     await file.close();
+  }
+}
+
+/** Find the nearest Git workspace, then the nearest recognized project marker. */
+export async function hostProject(input: string): Promise<string> {
+  const start = await workspaceRoot(input);
+  let fallback: string | undefined;
+  for (let directory = start; ; directory = dirname(directory)) {
+    for (const marker of ['.git', '.coderitual', 'package.json', 'pyproject.toml', 'Cargo.toml', 'go.mod', 'pom.xml', 'build.gradle', 'build.gradle.kts']) {
+      try {
+        const entry = await lstat(join(directory, marker));
+        if (entry.isSymbolicLink()) continue;
+        if (marker === '.git' && (entry.isDirectory() || entry.isFile())) return directory;
+        if (entry.isDirectory() || entry.isFile()) fallback ??= directory;
+      } catch (error) {
+        if (!hasCode(error, 'ENOENT') && !hasCode(error, 'EACCES')) throw error;
+      }
+    }
+    if (dirname(directory) === directory) return fallback ?? start;
   }
 }

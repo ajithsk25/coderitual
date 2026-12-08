@@ -1,5 +1,6 @@
 import { isAbsolute, join, resolve, sep } from 'node:path';
 import { getSupportedAgents, installSkills as upstreamInstall, listSkills, removeSkills } from 'skills';
+import type { InstalledSkillInfo } from 'skills';
 import type { PublicSkill } from './core/catalog.js';
 import { localEntry, withMutationLock } from './core/mutations.js';
 import { CoreError, workspaceRoot } from './core/workspace.js';
@@ -15,13 +16,13 @@ export async function catalogSource(input: string): Promise<string> {
   throw new CoreError('invalid-source', 'Choose a scoped CodeRitual URL or an absolute local catalog directory.');
 }
 
-async function assertDestinations(root: string, names: readonly PublicSkill[], installAgent?: Agent): Promise<void> {
+async function assertDestinations(root: string, names: readonly PublicSkill[], targetAgent?: Agent, allowExisting = false): Promise<void> {
   const lock = await localEntry(join(root, 'skills-lock.json'));
   if (lock && !lock.isFile()) throw new CoreError('unsafe-path', 'Expected skills-lock.json to be a regular file.');
 
   // The upstream remover also sees shared installs. Check every possible project destination before delegation.
   const targets = getSupportedAgents().filter((agent) =>
-    !installAgent || agent.id === installAgent || agent.id === 'universal');
+    !targetAgent || agent.id === (targetAgent === 'codex' ? 'universal' : targetAgent));
   const directories = new Set(targets.map((agent) => agent.projectSkillsDir).filter(Boolean));
   for (const directory of directories) {
     if (isAbsolute(directory)) throw new CoreError('unsafe-path', 'Unexpected absolute skill directory.');
@@ -40,41 +41,100 @@ async function assertDestinations(root: string, names: readonly PublicSkill[], i
     }
     for (const name of names) {
       const entry = await localEntry(join(parent, name));
-      if (entry && (installAgent || !entry.isDirectory())) {
+      if (entry && (!allowExisting || !entry.isDirectory())) {
         throw new CoreError('destination-exists', 'A target skill already exists or is not a regular directory.');
       }
     }
   }
 }
 
+function matchesSource(root: string, source: string, entry: InstalledSkillInfo): boolean {
+  if (isAbsolute(source)) {
+    return entry.lock?.sourceType === 'local' && typeof entry.source === 'string' &&
+      resolve(root, entry.source) === source;
+  }
+  return entry.lock?.sourceType === 'github' && entry.source === 'ajithsk25/coderitual' &&
+    entry.lock.ref === new URL(source).pathname.split('/')[4];
+}
+
+function installedFor(root: string, entry: InstalledSkillInfo, agent: Agent): boolean {
+  const expected = join(root, agent === 'codex' ? '.agents' : '.claude', 'skills', entry.name);
+  return entry.targets.some((target) => resolve(root, target.path) === expected);
+}
+
+/** Show project skill ownership and installed targets without exposing descriptions or path data. */
+export async function projectSkillStatus(root: string, source: string) {
+  await assertDestinations(root, [], undefined, true);
+  const inventory = await listSkills({ cwd: root, scope: 'project' });
+  return inventory.skills.map((entry) => ({
+    name: entry.name, status: entry.status, managed: matchesSource(root, source, entry),
+    agents: (['codex', 'claude-code'] as const).filter((agent) => installedFor(root, entry, agent)),
+  }));
+}
+
+async function add(root: string, source: string, names: readonly PublicSkill[], agents: readonly Agent[]): Promise<void> {
+  if (!names.length) return;
+  const result = await upstreamInstall(source, {
+    cwd: root, scope: 'project', skills: names, agents, mode: 'copy',
+    telemetry: false, duplicates: 'error', symlinks: 'reject',
+  });
+  if (result.failed.length || names.some((name) => !result.installed.some((entry) => entry.skill === name))) {
+    throw new CoreError('install-incomplete', 'The upstream install was incomplete. Inspect project skills before retrying.');
+  }
+}
+
+/** Produce the pending install set. Compatible, unchanged existing copies are idempotent. */
+export async function pendingSkills(root: string, source: string, names: readonly PublicSkill[], agent: Agent) {
+  await assertDestinations(root, names, agent, true);
+  const inventory = await listSkills({ cwd: root, scope: 'project' });
+  const pending = names.filter((name) => {
+    const existing = inventory.skills.find((entry) => entry.name === name);
+    if (!existing) return true;
+    if (!matchesSource(root, source, existing) || !['tracked', 'missing'].includes(existing.status)) {
+      throw new CoreError('destination-exists', 'A target skill belongs to another source or has local changes.');
+    }
+    return !installedFor(root, existing, agent);
+  });
+  await assertDestinations(root, pending, agent);
+  return pending;
+}
+
 /** Install selected catalog skills without replacing existing project copies. */
 export async function installSkills(root: string, source: string, names: readonly PublicSkill[], agent: Agent): Promise<void> {
   await withMutationLock(root, '.coderitual-install.lock', async () => {
-    await assertDestinations(root, names, agent);
-    const existing = await listSkills({ cwd: root, scope: 'project' });
-    if (existing.skills.some((entry) => names.some((name) => name === entry.name))) {
-      throw new CoreError('destination-exists', 'A target skill already has a project install or lock entry.');
-    }
-    const result = await upstreamInstall(source, {
-      cwd: root, scope: 'project', skills: names, agents: [agent], mode: 'copy',
-      telemetry: false, duplicates: 'error', symlinks: 'reject',
+    await add(root, source, await pendingSkills(root, source, names, agent), [agent]);
+  });
+}
+
+/** Refresh selected tracked copies from their original source, after protecting local modifications. */
+export async function updateSkills(root: string, source: string, names: readonly PublicSkill[]): Promise<void> {
+  await withMutationLock(root, '.coderitual-install.lock', async () => {
+    await assertDestinations(root, names, undefined, true);
+    const inventory = await listSkills({ cwd: root, scope: 'project' });
+    const updates = names.map((name) => {
+      const entry = inventory.skills.find((item) => item.name === name);
+      if (!entry || !matchesSource(root, source, entry)) {
+        throw new CoreError('untracked-skill', 'No matching CodeRitual skill is tracked in this project.');
+      }
+      if (entry.status !== 'tracked') throw new CoreError('modified-skill', 'Preserving a modified or missing skill.');
+      const agents = (['codex', 'claude-code'] as const).filter((agent) => installedFor(root, entry, agent));
+      if (!agents.length) throw new CoreError('untracked-target', 'No supported target was found for the installed skill.');
+      return { name, agents };
     });
-    if (result.failed.length || names.some((name) => !result.installed.some((entry) => entry.skill === name))) {
-      throw new CoreError('install-incomplete', 'The upstream install was incomplete. Inspect project skills before retrying.');
-    }
+    for (const { name, agents } of updates) await add(root, source, [name], agents);
   });
 }
 
 /** Remove an unchanged tracked catalog skill. Modified and unrelated copies are preserved. */
 export async function removeSkill(root: string, source: string, name: PublicSkill): Promise<void> {
   await withMutationLock(root, '.coderitual-install.lock', async () => {
-    await assertDestinations(root, [name]);
+    await assertDestinations(root, [name], undefined, true);
     const inventory = await listSkills({ cwd: root, scope: 'project' });
     const entry = inventory.skills.find((item) => item.name === name);
-    const matching = entry && (isAbsolute(source)
-      ? entry.lock?.sourceType === 'local' && typeof entry.source === 'string' && resolve(root, entry.source) === source
-      : entry.lock?.sourceType === 'github' && entry.source === 'ajithsk25/coderitual');
-    if (!matching) throw new CoreError('untracked-skill', 'No matching CodeRitual skill is tracked in this project.');
+    if (!entry) return;
+    if (!matchesSource(root, source, entry)) {
+      throw new CoreError('untracked-skill', 'No matching CodeRitual skill is tracked in this project.');
+    }
     if (entry.status === 'modified') throw new CoreError('modified-skill', 'Preserving a locally modified skill.');
     const result = await removeSkills([name], { cwd: root, scope: 'project', telemetry: false });
     if (result.failed.length || !result.removed.includes(name)) {

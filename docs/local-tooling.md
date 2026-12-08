@@ -1,11 +1,6 @@
 # Local tooling
 
-The optional runtime uses Node.js 22.20 or newer and TypeScript. The portable skills remain usable independently of this runtime. Build and verify the shared core from the repository root.
-
-```sh
-npm ci --ignore-scripts
-npm test
-```
+CodeRitual runs on Node.js 22.20 or newer. The portable skills remain usable independently of the runtime. See [Contributing](../CONTRIBUTING.md#development-setup) for source builds and verification.
 
 ## Shared core
 
@@ -18,44 +13,40 @@ The public skills remain responsible for interpreting host policy and conducting
 
 ## CLI
 
-Build with the commands above, then use the compiled CLI from the CodeRitual checkout.
+Run the guided installer from the host project. CodeRitual uses the nearest Git repository root, then the nearest recognized project directory, then the current directory. Use `--project PATH` to select a directory explicitly.
 
 ```sh
-node dist/cli.js interactive --project /path/to/host
-node dist/cli.js list
-node dist/cli.js inspect --project /path/to/host
-node dist/cli.js install code-review --agent codex --project /path/to/host --yes
-node dist/cli.js configure code-review manual --project /path/to/host --yes
-node dist/cli.js remove code-review --project /path/to/host --yes
+npx github:ajithsk25/coderitual init
 ```
 
-The interactive flow shows each planned mutation and requires confirmation. In scripts, `--yes` authorizes the displayed operation. Use `install all` for a fresh destination, or select individual skills. The project-scoped installer supports Codex and Claude Code and delegates to the pinned Skills CLI package. `--source` accepts a scoped CodeRitual GitHub catalog or an explicitly supplied absolute local catalog. GitHub installation uses the network. Local test and installation commands do not require model accounts.
+After npm publication, use `npx coderitual init`. The GitHub command uses the repository's default branch. npm fetches and prepares the CLI in its cache, so the GitHub path needs Git and may take longer on the first run. The default catalog uses the public CodeRitual GitHub repository and requires network access. Source selection is limited to that repository, optionally pinned to a ref, or an explicitly supplied absolute local catalog. No assistant sign-in is needed to run the installer.
 
-The CLI refuses existing or symbolic-link destinations, tracks installations in `skills-lock.json`, and preserves modified or untracked skill copies on removal. To remove a local-source install, supply the same `--source` directory. A failed upstream operation can leave a partial install. Inspect the lock file and project before retrying. For updates, use the Skills CLI bundled by the reviewed lockfile. Global operations are outside the CodeRitual CLI.
-
-From the host project, run the locked upstream utility to check or update a tracked install.
+For scripted setup, include `--yes` and set the assistant, skills, and mode explicitly. Omit `--agents` or `--mcp` to leave that feature out. The two optional specialist agents bring in their referenced skills.
 
 ```sh
-node /absolute/path/to/coderitual/node_modules/skills/bin/cli.mjs check
-node /absolute/path/to/coderitual/node_modules/skills/bin/cli.mjs update code-review -p
+npx --yes github:ajithsk25/coderitual init --yes --agent codex --skills project-discovery,quality-check --mode auto --agents --mcp
 ```
 
-Configuration changes update one skill mode while preserving other supported settings and comments. Host instruction files are untouched. Cooperating CLI writers use project locks. If an interrupted process leaves a lock, confirm no operation is active before removing it.
+Use `claude-code` for Claude Code. Modes are `auto`, `required`, `manual`, and `disabled`. The first `--yes` lets npx fetch the executable without prompting. The second confirms the CodeRitual plan. Unspecified scripted defaults are `project-discovery` and `auto`, with Codex selected unless the project has a Claude configuration directory and no Codex configuration directory.
+
+Use the same npx prefix with these subcommands.
+
+| Command | Action |
+| --- | --- |
+| `list` | List the twelve public skills. |
+| `status` | Show tracked skill copies, modes, and managed additions. |
+| `doctor` | Diagnose missing or modified copies and unavailable MCP launchers. |
+| `install code-review --agent codex --yes` | Install an individual skill. |
+| `configure code-review manual --yes` | Set an individual mode. |
+| `update code-review --yes` | Refresh an unchanged tracked skill from its original source. Use `update all --yes` for all tracked skills from that source. |
+| `remove code-review --yes` | Remove an unchanged tracked skill. |
+| `uninstall --yes` | Remove unchanged tracked skills, bundled agents, and MCP entries. Keep project preferences, instruction files, and user edits. |
+
+Supply the same `--source` for maintenance of an alternate catalog. Existing untracked or modified skill copies and symbolic-link destinations are protected. Repeating the same setup reuses matching installed copies. If an upstream install fails partway, run `status` before retrying. Cooperating CLI writers use project locks. After an interruption, confirm no operation is active before clearing a leftover lock.
 
 ## Local MCP server
 
-After installing dependencies, run this check from the CodeRitual checkout.
-
-```sh
-npm run build
-node --test --test-reporter=spec test/mcp.test.mjs
-```
-
-The two tests start the local server with the official SDK client. They verify tool discovery, a tool call, and workspace isolation. Expect two passing tests.
-
-![Terminal output showing the TypeScript build and two successful local MCP protocol tests.](images/terminal-mcp.png)
-
-For host use, configure your MCP host to launch `node` with the absolute path to `dist/mcp.js` and `--project` followed by the intended workspace. The process uses stdio only and does not open a network listener. Start one process per workspace. If you launch `dist/mcp.js` directly, it waits for MCP messages on stdin. Use the test above for an interactive terminal check.
+Choose local MCP during `init` or use `--mcp`. The installer adds a CodeRitual stdio entry to `.codex/config.toml` or `.mcp.json` and preserves existing server settings. It reports a conflict if an existing CodeRitual entry belongs to the project. The launcher points to the installed package and the selected workspace. If the npx cache or Node installation moves, run `doctor` and repeat `init --mcp` to refresh the launcher.
 
 | Tool | Result |
 | --- | --- |
@@ -66,33 +57,13 @@ For host use, configure your MCP host to launch `node` with the absolute path to
 
 These tools are read-only. Requests cannot change the startup workspace. The server neither installs skills nor executes repository scripts or scans. Verify the intended workspace and the host's sandbox when granting access.
 
-A Codex configuration entry uses its stdio settings. [Codex MCP guide](https://learn.chatgpt.com/docs/extend/mcp)
+The official MCP TypeScript client verified the protocol handshake, tool calls, and workspace isolation. Live registration and assistant invocation in Claude Code and Codex remain deferred. See the [Codex MCP guide](https://developers.openai.com/codex/mcp), [Claude Code MCP guide](https://code.claude.com/docs/en/mcp), and [agent composition](agent-composition.md).
 
-```toml
-[mcp_servers.coderitual]
-command = "node"
-args = ["/absolute/path/to/coderitual/dist/mcp.js", "--project", "/absolute/path/to/host"]
-```
-
-For a Claude Code project, use a stdio entry in `.mcp.json`. [Claude Code MCP guide](https://code.claude.com/docs/en/mcp)
-
-```json
-{
-  "mcpServers": {
-    "coderitual": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["/absolute/path/to/coderitual/dist/mcp.js", "--project", "/absolute/path/to/host"]
-    }
-  }
-}
-```
-
-The protocol handshake and tool calls passed with the official MCP TypeScript client. Live registration and assistant invocation in Claude Code and Codex remain deferred. See [agent composition](agent-composition.md) for optional specialist role setup.
+![Terminal showing successful deterministic local MCP protocol tests.](images/terminal-mcp.png)
 
 ## Scanner and dependency evidence
 
-The optional runtime uses the lockfile to reproduce the reviewed dependency set. Install it with `npm ci --ignore-scripts`. The project pins a patched transitive `tar` version for the upstream Skills CLI package. The CLI limits sources to the scoped CodeRitual GitHub catalog or an explicitly selected local directory.
+The distribution bundles the upstream Skills CLI and its patched `tar` dependency. The CLI limits sources to the scoped CodeRitual GitHub catalog or an explicitly selected local directory.
 
 | Evidence | Host skill and authorized next action |
 | --- | --- |
