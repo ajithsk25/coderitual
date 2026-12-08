@@ -33,7 +33,7 @@ The CLI is distributed on [npm](https://www.npmjs.com/package/coderitual). To in
 npx github:ajithsk25/coderitual init
 ```
 
-See [Run skills from the terminal](https://github.com/ajithsk25/coderitual/blob/main/docs/local-tooling.md#run-skills-from-the-terminal) for mode examples and screenshots. See the [installation and maintenance guide](https://github.com/ajithsk25/coderitual/blob/main/docs/local-tooling.md) for scripted setup, individual skill commands, and MCP. See the [compatibility notes](docs/compatibility.md) for the verified scope. For development setup, see [Contributing](CONTRIBUTING.md#development-setup).
+See [Other coding assistants](docs/local-tooling.md#other-coding-assistants) for portable setup. See [Run skills from the terminal](https://github.com/ajithsk25/coderitual/blob/main/docs/local-tooling.md#run-skills-from-the-terminal) for mode examples and screenshots. See the [installation and maintenance guide](https://github.com/ajithsk25/coderitual/blob/main/docs/local-tooling.md) for scripted setup, individual skill commands, and MCP. See the [compatibility notes](docs/compatibility.md) for the verified scope. For development setup, see [Contributing](CONTRIBUTING.md#development-setup).
 
 - [Requirements and roadmap](docs/requirements.md)
 - [Architecture](docs/architecture.md)

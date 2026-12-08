@@ -32,7 +32,11 @@ const groups = [
 ] as const satisfies ReadonlyArray<readonly [string, ReadonlyArray<readonly [PublicSkill, string]>]>;
 
 const skills = groups.flatMap(([group, entries]) => entries.map(([name, description]) => ({ group, name, description })));
-const assistants = [['codex', 'Codex'], ['claude-code', 'Claude Code']] as const;
+const assistants = [
+  ['codex', 'Codex', 'Shared .agents/skills and optional Codex integrations'],
+  ['claude-code', 'Claude Code', 'Project skills and optional Claude Code integrations'],
+  ['portable', 'Other assistant', 'Portable skills in .agents/skills'],
+] as const;
 const profiles = [
   ['Recommended', 'Project discovery, workflow and relevant checks'],
   ['Minimal', 'Project discovery and engineering workflow'],
@@ -42,8 +46,10 @@ const profiles = [
 
 type Profile = (typeof profiles)[number][0];
 
+export type SetupTarget = Agent | 'portable';
+
 export interface SetupSelection {
-  hosts: Agent[];
+  hosts: SetupTarget[];
   modes: Array<[PublicSkill, SkillMode]>;
   agents: boolean;
   mcp: boolean;
@@ -53,7 +59,7 @@ interface WizardOptions {
   root: string;
   source: string;
   report: DiscoveryReport;
-  hosts: Agent[];
+  hosts: SetupTarget[];
   selected?: PublicSkill[];
   saved: Partial<Record<PublicSkill, SkillMode>>;
   overrides: ReadonlyMap<PublicSkill, SkillMode>;
@@ -107,14 +113,16 @@ export async function runSetupWizard(options: WizardOptions): Promise<SetupSelec
   let hint = '';
   const checkbox = (checked: boolean) => paint(checked ? '☑' : '☐', checked ? 'auto' : 'muted');
   const signals = [...new Set([...report.technologies, ...report.packageManagers].map(({ name }) => name))];
+  const nativeSelected = () => [...hosts].some((host) => host !== 'portable');
   const selection = (): SetupSelection => {
     const modes = new Map(selected);
-    if (agents) {
+    const nativeHost = nativeSelected();
+    if (agents && nativeHost) {
       for (const skill of AGENT_SKILLS) if (!modes.has(skill)) {
         modes.set(skill, options.overrides.get(skill) ?? options.defaultMode ?? options.saved[skill] ?? 'auto');
       }
     }
-    return { hosts: [...hosts], modes: [...modes], agents, mcp };
+    return { hosts: [...hosts], modes: [...modes], agents: agents && nativeHost, mcp: mcp && nativeHost };
   };
 
   const details = () => {
@@ -122,7 +130,8 @@ export async function runSetupWizard(options: WizardOptions): Promise<SetupSelec
     return [
       paint('Assistants', 'section') + '  ' + plan.hosts.map((host) => assistants.find(([value]) => host === value)?.[1]).join(', '),
       ...plan.modes.map(([name, mode]) => '  ' + name.padEnd(23) + modeLabel(mode)),
-      'Specialist agents: ' + (agents ? 'yes' : 'no') + '   Local MCP: ' + (mcp ? 'yes' : 'no'),
+      'Specialist agents: ' + (plan.agents ? 'yes' : 'no') + '   Local MCP: ' + (plan.mcp ? 'yes' : 'no'),
+      ...(hosts.has('portable') ? ['Other assistant: .agents/skills · configure integrations in your client'] : []),
       paint('Catalog', 'section') + '  ' + terminalText(source) + (source.startsWith('https:') ? ' (network access)' : ''),
     ];
   };
@@ -222,9 +231,11 @@ export async function runSetupWizard(options: WizardOptions): Promise<SetupSelec
       displayed = plan.slice(offset, offset + available);
     } else {
       const options = step === 0
-        ? assistants.map(([value, name], index) => choice(index, hosts.has(value), name))
+        ? assistants.map(([value, name, description], index) => choice(index, hosts.has(value), name, description))
         : step === 1 ? profiles.map(([value, description], index) => choice(index, profile === value, value, description))
-          : [choice(0, agents, 'Specialist agents', 'Includes supporting skills for the selected assistants'),
+          : !nativeSelected()
+            ? [['Use your assistant’s settings to configure optional integrations.']]
+            : [choice(0, agents, 'Specialist agents', 'Includes supporting skills for the selected assistants'),
             choice(1, mcp, 'Local MCP server', 'Adds the selected assistants’ local server configuration')];
       let start = 0;
       while (start < cursor && options.slice(start, cursor + 1).flat().length > available) start++;
@@ -257,7 +268,7 @@ export async function runSetupWizard(options: WizardOptions): Promise<SetupSelec
           step--;
           cursor = step === 1 ? profiles.findIndex(([name]) => name === profile) : 0;
         } else if (name === 'up' || name === 'down') {
-          const limit = [assistants.length, profiles.length, skills.length, 2, details().length][step]! - 1;
+          const limit = [assistants.length, profiles.length, skills.length, nativeSelected() ? 2 : 1, details().length][step]! - 1;
           cursor = Math.max(0, Math.min(limit, cursor + (name === 'down' ? 1 : -1)));
         } else if ((name === 'left' || name === 'right') && step === 2) {
           const item = skills[cursor]!;
@@ -280,7 +291,7 @@ export async function runSetupWizard(options: WizardOptions): Promise<SetupSelec
             const { name: skill } = skills[cursor]!;
             if (selected.has(skill)) selected.delete(skill);
             else selected.set(skill, options.overrides.get(skill) ?? options.defaultMode ?? options.saved[skill] ?? 'auto');
-          } else if (step === 3) {
+          } else if (step === 3 && nativeSelected()) {
             if (cursor === 0) agents = !agents;
             else mcp = !mcp;
           }

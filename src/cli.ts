@@ -18,17 +18,17 @@ import { AGENT_SKILLS, hostSetupStatus, planHostSetup, uninstallHostSetup } from
 
 import { commandTitle, modeLabel, paint, terminalError, terminalText } from './terminal-style.js';
 import { runSetupWizard } from './setup-wizard.js';
-import type { SetupSelection } from './setup-wizard.js';
+import type { SetupSelection, SetupTarget } from './setup-wizard.js';
 
 const help = [
-  'coderitual init [--agent codex|claude-code|both] [--skills LIST|all] [--mode MODE] [--skill-modes SKILL=MODE,...] [--agents] [--mcp] [--project PATH] [--yes]',
+  'coderitual init [--agent codex|claude-code|both|portable] [--skills LIST|all] [--mode MODE] [--skill-modes SKILL=MODE,...] [--agents] [--mcp] [--project PATH] [--yes]',
   'coderitual list [--json]',
   'coderitual status|doctor [--project PATH] [--source CATALOG] [--json]',
   'coderitual update SKILL|all [--project PATH] [--source CATALOG] --yes',
   'coderitual uninstall [--project PATH] [--source CATALOG] --yes',
   'coderitual inspect [--project PATH] [--json]',
   'coderitual interactive [--project PATH] [--source CATALOG]',
-  'coderitual install SKILL|all [--agent codex|claude-code] [--source CATALOG] [--project PATH] --yes',
+  'coderitual install SKILL|all [--agent codex|claude-code|portable] [--source CATALOG] [--project PATH] --yes',
   'coderitual remove SKILL [--source CATALOG] [--project PATH] --yes',
   'coderitual configure SKILL auto|required|manual|disabled [--project PATH] --yes',
 ].join('\n');
@@ -49,6 +49,12 @@ function agentName(value: string): Agent {
     throw new CoreError('invalid-agent', 'Choose codex or claude-code.');
   }
   return value;
+}
+
+function setupTargets(value: string): SetupTarget[] {
+  if (value === 'both') return ['codex', 'claude-code'];
+  if (value === 'portable') return ['portable'];
+  return [agentName(value)];
 }
 
 function skillList(value: string): PublicSkill[] {
@@ -76,11 +82,14 @@ async function initialize(root: string, source: string, options: SetupSelection,
     await localEntry(join(root, CONFIG_PATH));
     await readProjectConfig(root);
     progress?.('Checking project destinations…');
-    const prepareHost = await planHostSetup(root, options.hosts, options.agents, options.mcp);
+    const nativeHosts = options.hosts.filter((host): host is Agent => host !== 'portable');
+    const prepareHost = await planHostSetup(root, nativeHosts, options.agents, options.mcp);
+    // Portable and Codex share the same managed skill directory.
+    const targets = new Set(options.hosts.map((host) => host === 'portable' ? 'codex' : host));
     const skills = options.modes.map(([name]) => name);
-    for (const host of options.hosts) await pendingSkills(root, source, skills, host);
-    for (const host of options.hosts) {
-      progress?.('Installing skills for ' + host + '…');
+    for (const host of targets) await pendingSkills(root, source, skills, host);
+    for (const host of targets) {
+      progress?.('Installing skills for ' + (host === 'codex' && !nativeHosts.includes('codex') ? 'the shared project layout' : host) + '…');
       await installSkills(root, source, skills, host);
     }
     progress?.('Saving skill modes and optional extensions…');
@@ -114,12 +123,16 @@ async function init(root: string, source: string, values: {
       const signals = [...new Set([...report.technologies, ...report.packageManagers].map(({ name }) => name))];
       stdout.write('CodeRitual setup\nProject: ' + root + '\nDetected: ' + (signals.join(', ') || 'No technology signals') + '\n');
     }
-    const assistant = values.agent ?? (await prompt?.('Assistant: codex, claude-code, or both [' + guessedClient + '].') || guessedClient);
-    const hosts: Agent[] = assistant === 'both' ? ['codex', 'claude-code'] : [agentName(assistant)];
+    const assistant = values.agent ?? (await prompt?.('Assistant: codex, claude-code, both, or portable [' + guessedClient + '].') || guessedClient);
+    const hosts = setupTargets(assistant);
+    const portableOnly = hosts.every((host) => host === 'portable');
+    if (portableOnly && (values.agents || values.mcp)) {
+      throw new CoreError('manual-integrations', 'Portable setup installs skills in .agents/skills. Configure optional integrations in your assistant.');
+    }
     if (prompt && !values.skills) stdout.write(PUBLIC_SKILLS.join(', ') + '\n');
     let selected = skillList(values.skills ?? (await prompt?.('Choose comma-separated skills or all [project-discovery].') || 'project-discovery'));
-    const agents = values.agents ?? (await prompt?.('Install optional specialist agents? [no]')) === 'yes';
-    const mcp = values.mcp ?? (await prompt?.('Configure the local MCP server? [no]')) === 'yes';
+    const agents = !portableOnly && (values.agents ?? (await prompt?.('Install optional specialist agents? [no]')) === 'yes');
+    const mcp = !portableOnly && (values.mcp ?? (await prompt?.('Configure the local MCP server? [no]')) === 'yes');
     if (agents) selected = [...new Set([...selected, ...AGENT_SKILLS])];
     if ([...overrides.keys()].some((name) => !selected.includes(name))) {
       throw new CoreError('invalid-skill-modes', 'Set modes only for skills selected for this installation.');
@@ -144,12 +157,13 @@ async function init(root: string, source: string, values: {
     if (prompt && await prompt('Type yes to apply this plan.') !== 'yes') return;
     await initialize(root, await catalogSource(source), { hosts, modes, agents, mcp });
     stdout.write('CodeRitual setup complete.\n');
+    if (portableOnly) stdout.write('Point your assistant to .agents/skills or check its skill discovery settings.\n');
   };
   if (!values.yes && stdin.isTTY && stdout.isTTY && env.TERM !== 'dumb') {
     const assistant = values.agent ?? guessedClient;
     const report = await discoverWorkspace(root);
     const plan = await runSetupWizard({
-      root, source, report, hosts: assistant === 'both' ? ['codex', 'claude-code'] : [agentName(assistant)],
+      root, source, report, hosts: setupTargets(assistant),
       ...(values.skills === undefined ? {} : { selected: skillList(values.skills) }),
       ...(defaultMode === undefined ? {} : { defaultMode }),
       saved: config.skills, overrides, agents: values.agents ?? false, mcp: values.mcp ?? false,
@@ -167,7 +181,8 @@ async function init(root: string, source: string, values: {
       return;
     }
     stdout.write('\n' + paint('✓ CodeRitual is ready.', 'success') + ' Installed ' + plan.modes.length + ' skills for ' + plan.hosts.join(', ') + '.\n' +
-      '  Next: open your assistant in this project or run npx coderitual status.\n');
+      (plan.hosts.includes('portable') ? '  Next: point your assistant to .agents/skills or check its skill discovery settings.\n'
+        : '  Next: open your assistant in this project or run npx coderitual status.\n'));
     return;
   }
   if (values.yes) await setup();
@@ -231,8 +246,8 @@ async function executeMutation(
     }
   } else if (action === 'install') {
     const selected = name === 'all' ? PUBLIC_SKILLS : [skill(name)];
-    const agent = agentName(option ?? 'codex');
-    if (await confirm('Install ' + selected.join(', ') + ' for ' + agent + ' in ' + root + ' from ' + source + '. A GitHub source uses the network.')) {
+    const agent = option === 'portable' ? 'codex' : agentName(option ?? 'codex');
+    if (await confirm('Install ' + selected.join(', ') + ' for ' + (option === 'portable' ? 'the shared .agents/skills layout' : agent) + ' in ' + root + ' from ' + source + '. A GitHub source uses the network.')) {
       await installSkills(root, await catalogSource(source), selected, agent);
     }
   } else if (action === 'remove') {
