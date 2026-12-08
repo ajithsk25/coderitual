@@ -124,3 +124,11 @@ Added transitive advisory tracing to the skill description and aligned the devel
 All five skills passed structural validation. Claude Code registered the full catalog in all 30 sessions and matched all 30 native activation expectations. Codex matched 26 of 28 completed cases. It announced code-review without an observable skill-file read on the pricing prompt, and read project-discovery on a dependency-upgrade prompt. Two engineering-workflow cases stopped at the Codex account usage limit. The strict all-pass gate was unmet.
 
 The Phase 7 preparation changes narrow the project-discovery description around explicit repository mapping and clarify when to load the code-review procedure. The edited descriptions passed structural validation. Four targeted prompts per client matched expectations after the edits. The two Codex cases interrupted by the usage limit were rerun and both matched expectations. This verifies the affected paths without replacing the full matrix on the earlier revision. The Claude matrix reported a CLI cost estimate of $2.74. Actual subscription billing was not measured.
+
+### Final-candidate matrix on `974e8e1`
+
+Codex completed all 30 prompts. All 15 negative cases matched expectations. Twelve of 15 positive cases had an observable target skill read. The missing reads were code-review case 5 and engineering-workflow cases 1 and 2. Claude Code matched all 14 completed expectations, with seven native positive invocations and seven negative controls that stayed inactive for their target. The other 16 sessions stopped at the account usage limit. The strict all-pass gate remains unmet.
+
+Executed the exact new CI validator step locally with Python 3.12.16 in a disposable environment. It passed all five skills. Skills CLI 1.10.1 also installed the local candidate byte-for-byte into both project skill directories and removed the installed copies. Hosted CI and remote distribution remain unverified.
+
+Codex reported 2,219,450 input tokens, including 1,957,120 cached, and 11,132 output tokens. The completed Claude sessions reported an estimated $1.28 in the CLI. Actual subscription billing was not measured.
