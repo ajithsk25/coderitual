@@ -140,3 +140,11 @@ On public revision `88a34d2`, reran the three Codex positive prompts that missed
 ### Explicit Codex release smoke test
 
 Five fresh Codex sessions exercised one explicit behavior case per skill in disposable fixtures. All five read their target instructions. Discovery mapped the workspace and its CI coverage, quality-check ran the scoped web target, code-review flagged the pricing regression, dependency-audit separated a synthetic advisory from an available update, and engineering-workflow stayed planning-only. The smoke test verifies direct use. The previously observed automatic activation misses remain recorded above. Claude was deferred at the maintainer’s request.
+
+### Codex verification for the release-preparation pull request
+
+Ran on the catalog at `539efe3` with Codex CLI 0.174.0. All five skills passed the official validator. All 30 automatic activation prompts completed. Codex matched all 15 negative prompts and 14 of 15 positive prompts. The held-out engineering-workflow implementation and delivery prompt had no observable target skill-file read.
+
+All 13 synthetic behavior sessions read the requested skill and met the case expectations. The verification included read-only review and discovery, the offline audit, unavailable and blocked quality checks, and the workflow retry limit and planning-only cases. Fixture checks confirmed the formatter marker stayed absent, the retry corrected only the title, and planning preserved the fixture. The live checkout discovery case was reviewed separately in earlier runs. Claude execution remains deferred.
+
+Skills CLI 1.10.1 reinstalled the public main catalog into both client directories in a disposable project. Both copies matched the source byte-for-byte, the update check reported up to date, and unfiltered removal cleared the installed files. GitHub currently requires the GitHub Actions `foundation` check on `main`.

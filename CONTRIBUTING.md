@@ -1,6 +1,12 @@
 # Contributing
 
-Read [AGENTS.md](AGENTS.md) and confirm the active phase. Describe the problem, scope, acceptance criteria, and any permissions needed. After the initial repository commit, work on a feature branch and keep commits focused. Review the diff for correctness, security, and unrelated changes before requesting review.
+Read [AGENTS.md](AGENTS.md) and confirm the active phase. Follow the [engineering workflow](skills/engineering-workflow/SKILL.md) for scoped changes.
+
+1. **Plan.** Define the problem, allowed changes, acceptance criteria, applicable checks, and required approvals.
+2. **Implement.** Branch from the current base and keep commits focused. Preserve unrelated work.
+3. **Verify and review.** Run applicable checks, record the results, and review the diff for correctness, security, and unrelated changes. Reverify focused corrections within the agreed attempt limit.
+4. **Open the pull request.** Summarize the scope, verification evidence, and remaining risks. Mark deferred checks explicitly and explain why they are deferred.
+5. **Merge and verify.** Wait for the required `foundation` check and maintainer approval. Merge through the pull request and verify the resulting revision on `main`. A merged pull request and a published release have separate gates. See the [release checklist](docs/release.md).
 
 Run these checks from the repository root after staging the intended files.
 
