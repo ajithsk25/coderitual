@@ -14,3 +14,4 @@
 - Added git-workflow and release-readiness to complete the 12-skill catalog.
 - Added a typed deterministic core for workspace discovery, tool evidence, and versioned configuration.
 - Added an interactive project-scoped CLI for catalog installs, removal, inspection, and individual skill modes.
+- Added a local read-only MCP server, optional host agent templates, and a patched tar pin for the upstream installer.

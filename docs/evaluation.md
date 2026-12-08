@@ -55,3 +55,9 @@ All five public skill directories passed the official structural validator. Thre
 ### Phase 6 evaluation
 
 The [Phase 6 results](../evals/results/phase-6.md) record official validation, local catalog and installation checks, paired Codex behavior and activation, token counts, and outstanding compatibility gates.
+
+### Expanded catalog and host cases
+
+Run the official validator, `python3 scripts/check_evals.py`, Python 3.11 or newer unit checks, and `npm test` without using a model. The datasets under `evals/` prepare behavior and activation cases for all 12 skills.
+
+When live testing is approved, run the behavior and activation prompts in isolated Codex and Claude Code workspaces. For each host, explicitly invoke the review and release role examples and confirm they obtain the referenced skills, respect scope, and produce evidence. Register the local MCP entry, list its four tools from the host, run `discover_project`, and confirm its output matches the CLI inspection for the same fixture. Record native activation separately from direct skill-file reads. The official SDK stdio tests do not establish assistant-level registration or behavior.

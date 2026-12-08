@@ -95,6 +95,10 @@ test('discovery adapts across workspaces, reports tool evidence, and never emits
     '{"dependencies":{"react":"*"},"scripts":{"audit":"npm audit","update":"pnpm outdated PRIVATE_SENTINEL"}}');
   await write(root, 'services/api/pyproject.toml', '[project]');
   await write(root, 'services/worker/go.mod', 'module test');
+  await write(root, 'apps/web/tsconfig.json', '{}');
+  await write(root, 'services/java/pom.xml', '<project/>');
+  await write(root, 'services/jvm/build.gradle.kts', '// fixture');
+  await write(root, 'services/rust/Cargo.toml', '[package]');
   await write(root, 'services/api/AGENTS.md', 'PRIVATE_SENTINEL');
   await write(root, '.gitleaks.toml', 'PRIVATE_SENTINEL');
   await write(root, 'sonar-project.properties', 'sonar.token=PRIVATE_SENTINEL');
@@ -102,7 +106,7 @@ test('discovery adapts across workspaces, reports tool evidence, and never emits
   await write(root, 'node_modules/private/package.json', '{broken');
   await write(root, '.env', 'PRIVATE_SENTINEL');
   const report = await discoverWorkspace(root);
-  for (const tech of ['JavaScript', 'React', 'Python', 'Go']) {
+  for (const tech of ['JavaScript', 'TypeScript', 'React', 'Python', 'Go', 'Java', 'JVM', 'Rust']) {
     assert.ok(report.technologies.some((signal) => signal.name === tech), tech);
   }
   for (const tool of ['Gitleaks', 'SonarQube', 'npm audit', 'Package-manager outdated', 'pip-audit', 'OSV-Scanner']) {

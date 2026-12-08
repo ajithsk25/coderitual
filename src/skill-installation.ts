@@ -5,7 +5,7 @@ import { localEntry, withMutationLock } from './core/mutations.js';
 import { CoreError, workspaceRoot } from './core/workspace.js';
 
 export const CATALOG_SOURCE = 'https://github.com/ajithsk25/coderitual/tree/main/skills';
-const catalogUrl = /^https:\/\/github\.com\/ajithsk25\/coderitual\/tree\/[A-Za-z0-9._-]+\/skills$/;
+const catalogUrl = /^https:\/\/github\.com\/ajithsk25\/coderitual\/tree\/[A-Za-z0-9][A-Za-z0-9._-]*\/skills$/;
 export type Agent = 'codex' | 'claude-code';
 
 /** Accept the public scoped catalog or an explicitly selected absolute local catalog directory. */

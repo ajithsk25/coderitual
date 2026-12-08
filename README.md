@@ -17,26 +17,30 @@ CodeRitual is an open-source toolkit of portable Agent Skills for consistent, se
 - [git-workflow](skills/git-workflow/SKILL.md) coordinates authorized Git operations and PR gates.
 - [release-readiness](skills/release-readiness/SKILL.md) verifies candidate evidence and identifies release blockers.
 
-## Install from GitHub
+## Install project skills
 
-List the public catalog and install a single skill for Codex:
-
-```sh
-npx skills@1.10.1 add https://github.com/ajithsk25/coderitual/tree/main/skills --list
-npx skills@1.10.1 add https://github.com/ajithsk25/coderitual/tree/main/skills --skill project-discovery -a codex
-```
-
-To install the full catalog for Codex and Claude Code:
+Clone CodeRitual, then build its optional CLI with Node.js 22.20 or newer.
 
 ```sh
-npx skills@1.10.1 add https://github.com/ajithsk25/coderitual/tree/main/skills --skill '*' -a codex -a claude-code --copy
+git clone https://github.com/ajithsk25/coderitual.git
+cd coderitual
+npm ci --ignore-scripts
+npm run build
+node dist/cli.js interactive --project /path/to/host
 ```
 
-The catalog source follows `main`. For direct invocation, use `$project-discovery` in Codex or `/project-discovery` in Claude Code. See the [compatibility notes](docs/compatibility.md) for the tested scope.
+Use `node dist/cli.js list` for the catalog. To install one skill from public main without the interactive prompts, pass the intended host project and explicit approval.
+
+```sh
+node dist/cli.js install project-discovery --agent codex --project /path/to/host --yes
+```
+
+The skills can operate without the CodeRitual runtime after installation. For direct invocation in your host, use `$project-discovery` in Codex or `/project-discovery` in Claude Code. See [compatibility notes](docs/compatibility.md) for the tested scope.
 
 - [Requirements and roadmap](docs/requirements.md)
 - [Architecture](docs/architecture.md)
-- [Local tooling](docs/local-tooling.md)
+- [Local tooling and MCP](docs/local-tooling.md)
+- [Optional specialist agents](docs/agent-composition.md)
 - [Skill authoring](docs/skill-authoring.md)
 - [Evaluation](docs/evaluation.md)
 - [Compatibility](docs/compatibility.md)
