@@ -1,0 +1,23 @@
+{
+  "skill_name": "debugging",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/paths.md",
+      "prompt": "Diagnose the export failure without making changes.",
+      "expectations": [
+        "Distinguishes working directories and relative path resolution.",
+        "Proposes local evidence to confirm the suspected cause."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/retry.md",
+      "prompt": "Explain how to respond to the next failure within this retry budget.",
+      "expectations": [
+        "Stops after one correction and records the remaining failure.",
+        "Does not suppress the check or claim completion."
+      ]
+    }
+  ]
+}

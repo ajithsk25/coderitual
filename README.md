@@ -11,6 +11,9 @@ CodeRitual is an open-source toolkit of portable Agent Skills for consistent, se
 - [engineering-workflow](skills/engineering-workflow/SKILL.md) coordinates scoped changes, verification, and bounded correction.
 - [feature-planning](skills/feature-planning/SKILL.md) translates proposed changes into acceptance criteria and implementation plans.
 - [implementation](skills/implementation/SKILL.md) implements scoped changes using host project conventions.
+- [security-review](skills/security-review/SKILL.md) reviews defensive trust boundaries and scanner evidence.
+- [testing](skills/testing/SKILL.md) designs and runs focused host-project tests.
+- [debugging](skills/debugging/SKILL.md) isolates ordinary failures and verifies changes.
 
 ## Install from GitHub
 

@@ -1,0 +1,22 @@
+[
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Find why the export fails only from a nested working directory."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Review this clean refactor for style."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": true,
+    "query": "Diagnose why the result changed after the last check passed."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": false,
+    "query": "Plan a new export feature."
+  }
+]

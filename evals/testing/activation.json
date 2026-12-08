@@ -1,0 +1,22 @@
+[
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Add boundary and regression tests for the new validation."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Review the diff without executing anything."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": true,
+    "query": "Which tests should verify that failed requests keep queue state intact?"
+  },
+  {
+    "split": "held-out",
+    "should_trigger": false,
+    "query": "List possible project architectures."
+  }
+]
