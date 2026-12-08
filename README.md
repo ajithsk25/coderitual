@@ -10,7 +10,22 @@ CodeRitual is an open-source toolkit of portable Agent Skills for consistent, se
 - [dependency-audit](skills/dependency-audit/SKILL.md) assesses dependency health and reports evidence and coverage.
 - [engineering-workflow](skills/engineering-workflow/SKILL.md) coordinates scoped changes, verification, and bounded correction.
 
-Each phase requires separate review and approval.
+## Install from GitHub
+
+List the public catalog and install a single skill for Codex:
+
+```sh
+npx skills@1.10.1 add https://github.com/ajithsk25/coderitual/tree/main/skills --list
+npx skills@1.10.1 add https://github.com/ajithsk25/coderitual/tree/main/skills --skill project-discovery -a codex
+```
+
+To install the full catalog for Codex and Claude Code:
+
+```sh
+npx skills@1.10.1 add https://github.com/ajithsk25/coderitual/tree/main/skills --skill '*' -a codex -a claude-code --copy
+```
+
+The catalog source follows `main`. For direct invocation, use `$project-discovery` in Codex or `/project-discovery` in Claude Code. See the [compatibility notes](docs/compatibility.md) for the tested scope.
 
 - [Architecture](docs/architecture.md)
 - [Skill authoring](docs/skill-authoring.md)
