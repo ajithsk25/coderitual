@@ -81,7 +81,8 @@ test('installs and removes an independently tracked skill and preserves local ed
   assert.equal(install.status, 0, install.stderr);
   const client = join(root, '.claude', 'skills', 'code-review', 'SKILL.md');
   assert.equal(await readFile(client, 'utf8'), instructions);
-  assert.match(run(root, ['install', 'code-review', ...flags]).stderr, /destination-exists/);
+  const repeated = run(root, ['install', 'code-review', '--agent', 'claude-code', ...flags]);
+  assert.equal(repeated.status, 0, repeated.stderr);
   await writeFile(client, instructions + 'Local edit.\n');
   assert.match(run(root, ['remove', 'code-review', ...flags]).stderr, /modified-skill/);
   await writeFile(client, instructions);

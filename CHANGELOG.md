@@ -15,3 +15,4 @@
 - Added a typed deterministic core for workspace discovery, tool evidence, and versioned configuration.
 - Added an interactive project-scoped CLI for catalog installs, removal, inspection, and individual skill modes.
 - Added a local read-only MCP server, optional host agent templates, and a patched tar pin for the upstream installer.
+- Added one-command project initialization, managed optional agents and MCP entries, lifecycle diagnostics, and an npm distribution candidate.

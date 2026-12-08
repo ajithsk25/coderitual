@@ -28,3 +28,7 @@ The project publishes a portable skill catalog. Earlier v0.1.0 evidence covers t
 Keep installation instructions tied to the tested CLI and source ref. The local distribution tests found that agent-filtered removal can leave a shared copy behind. Carry that finding into the remote smoke test.
 
 The public branch was first pushed at `6523ebd`. The catalog smoke test used the [scoped main source](https://github.com/ajithsk25/coderitual/tree/main/skills) in a disposable project.
+
+## npm distribution
+
+The `coderitual` package name returned a public npm registry 404 on December 8, 2026. The name has not been reserved. The `0.1.0` candidate is prepared locally and npm publication requires separate approval. Verify registry availability and install the exact published version in a clean project after publication.

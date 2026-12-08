@@ -19,23 +19,21 @@ CodeRitual is an open-source toolkit of portable Agent Skills for consistent, se
 
 ## Install project skills
 
-Clone CodeRitual, then build its optional CLI with Node.js 22.20 or newer.
+Open a terminal in your project and run the guided installer. Use Node.js 22.20 or newer and Git.
 
 ```sh
-git clone https://github.com/ajithsk25/coderitual.git
-cd coderitual
-npm ci --ignore-scripts
-npm run build
-node dist/cli.js interactive --project /path/to/host
+npx github:ajithsk25/coderitual init
 ```
 
-Use `node dist/cli.js list` for the catalog. To install one skill from public main without the interactive prompts, pass the intended host project and explicit approval.
+Choose Codex or Claude Code, the skills you want, and a mode. You can also add specialist agents and configure a local MCP server. Review the project path and installation plan before confirming.
+
+Once the npm package is published, the same setup will be available through:
 
 ```sh
-node dist/cli.js install project-discovery --agent codex --project /path/to/host --yes
+npx coderitual init
 ```
 
-The skills can operate without the CodeRitual runtime after installation. For direct invocation in your host, use `$project-discovery` in Codex or `/project-discovery` in Claude Code. See [compatibility notes](docs/compatibility.md) for the tested scope.
+See the [installation and maintenance guide](docs/local-tooling.md) for scripted setup, individual skill commands, and MCP. See the [compatibility notes](docs/compatibility.md) for the verified scope. For development setup, see [Contributing](CONTRIBUTING.md#development-setup).
 
 - [Requirements and roadmap](docs/requirements.md)
 - [Architecture](docs/architecture.md)
