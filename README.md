@@ -27,11 +27,13 @@ npx skills@1.10.1 add https://github.com/ajithsk25/coderitual/tree/main/skills -
 
 The catalog source follows `main`. For direct invocation, use `$project-discovery` in Codex or `/project-discovery` in Claude Code. See the [compatibility notes](docs/compatibility.md) for the tested scope.
 
+- [Requirements and roadmap](docs/requirements.md)
 - [Architecture](docs/architecture.md)
 - [Skill authoring](docs/skill-authoring.md)
 - [Evaluation](docs/evaluation.md)
 - [Compatibility](docs/compatibility.md)
 - [Contributing](CONTRIBUTING.md)
+- [Engineering standards](docs/contributing-standards.md)
 - [Security](SECURITY.md)
 - [Release preparation](docs/release.md)
 
