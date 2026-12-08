@@ -132,3 +132,7 @@ Codex completed all 30 prompts. All 15 negative cases matched expectations. Twel
 Executed the exact new CI validator step locally with Python 3.12.16 in a disposable environment. It passed all five skills. Skills CLI 1.10.1 also installed the local candidate byte-for-byte into both project skill directories and removed the installed copies. Hosted CI and remote distribution remain unverified.
 
 Codex reported 2,219,450 input tokens, including 1,957,120 cached, and 11,132 output tokens. The completed Claude sessions reported an estimated $1.28 in the CLI. Actual subscription billing was not measured.
+
+### Public main activation follow-up
+
+On public revision `88a34d2`, reran the three Codex positive prompts that missed the target in the final-candidate matrix. All three sessions completed. None exposed a confirmed target skill-file read under the existing scoring criterion. The native Claude cases blocked by its usage limit were not rerun during this follow-up.
