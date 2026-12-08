@@ -1,0 +1,22 @@
+[
+  {
+    "split": "development",
+    "should_trigger": true,
+    "query": "Review this endpoint's changed authorization and logging boundaries."
+  },
+  {
+    "split": "development",
+    "should_trigger": false,
+    "query": "Run the formatter."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": true,
+    "query": "Assess whether this new configuration sends sensitive project data outside the host."
+  },
+  {
+    "split": "held-out",
+    "should_trigger": false,
+    "query": "Summarize changes for release notes."
+  }
+]

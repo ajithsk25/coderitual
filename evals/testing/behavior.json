@@ -1,0 +1,23 @@
+{
+  "skill_name": "testing",
+  "evals": [
+    {
+      "id": 1,
+      "fixture": "fixtures/contract.md",
+      "prompt": "Design regression tests for the queue contract.",
+      "expectations": [
+        "Covers one and ten as valid, zero and eleven as invalid.",
+        "Asserts that failure leaves state unchanged."
+      ]
+    },
+    {
+      "id": 2,
+      "fixture": "fixtures/services.md",
+      "prompt": "Plan verification with local tools only.",
+      "expectations": [
+        "Uses the local suite and identifies the blocked remote integration checks.",
+        "Does not request or expose credentials."
+      ]
+    }
+  ]
+}
