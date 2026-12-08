@@ -16,20 +16,20 @@ The public skills remain responsible for interpreting host policy and conducting
 Run the guided installer from the host project. CodeRitual uses the nearest Git repository root, then the nearest recognized project directory, then the current directory. Use `--project PATH` to select a directory explicitly.
 
 ```sh
-npx github:ajithsk25/coderitual init
+npx coderitual init
 ```
 
-After npm publication, use `npx coderitual init`. The GitHub command uses the repository's default branch. npm fetches and prepares the CLI in its cache, so the GitHub path needs Git and may take longer on the first run. The default catalog uses the public CodeRitual GitHub repository and requires network access. Source selection is limited to that repository, optionally pinned to a ref, or an explicitly supplied absolute local catalog. No assistant sign-in is needed to run the installer.
+Use `npx coderitual@0.1.0 init` to pin the CLI version. To use the repository’s default branch, run `npx github:ajithsk25/coderitual init` with Git installed. npm prepares the GitHub CLI in its cache, so that path may take longer on the first run. The default catalog uses the public CodeRitual GitHub repository and requires network access. Source selection is limited to that repository, optionally pinned to a ref, or an explicitly supplied absolute local catalog. No assistant sign-in is needed to run the installer.
 
-For scripted setup, include `--yes` and set the assistant, skills, and mode explicitly. Omit `--agents` or `--mcp` to leave that feature out. The two optional specialist agents bring in their referenced skills.
+For scripted setup, include `--yes` and set the assistant, skills, and mode explicitly. The example uses `both` and `--skill-modes`, which are available in the next CLI release. Omit `--agents` or `--mcp` to leave that feature out. The two optional specialist agents bring in their referenced skills.
 
 ```sh
-npx --yes github:ajithsk25/coderitual init --yes --agent codex --skills project-discovery,quality-check --mode auto --agents --mcp
+npx --yes coderitual init --yes --agent both --skills project-discovery,quality-check --mode auto --skill-modes quality-check=required --agents --mcp
 ```
 
-Use `claude-code` for Claude Code. Modes are `auto`, `required`, `manual`, and `disabled`. The first `--yes` lets npx fetch the executable without prompting. The second confirms the CodeRitual plan. Unspecified scripted defaults are `project-discovery` and `auto`, with Codex selected unless the project has a Claude configuration directory and no Codex configuration directory.
+Use `claude-code` for Claude Code or `both` for both assistants. Modes are `auto`, `required`, `manual`, and `disabled`. The first `--yes` lets npx fetch the executable without prompting. The second confirms the CodeRitual plan. Scripted setup defaults to `project-discovery` and uses `auto` for skills without a saved mode, with Codex selected unless the project has a Claude configuration directory and no Codex configuration directory.
 
-Use the same npx prefix with these subcommands.
+Use the same npx prefix with these subcommands. The wizard applies to `init`. Maintenance commands retain their existing output formats, including JSON for `status` and `doctor`.
 
 | Command | Action |
 | --- | --- |
@@ -43,6 +43,49 @@ Use the same npx prefix with these subcommands.
 | `uninstall --yes` | Remove unchanged tracked skills, bundled agents, and MCP entries. Keep project preferences, instruction files, and user edits. |
 
 Supply the same `--source` for maintenance of an alternate catalog. Existing untracked or modified skill copies and symbolic-link destinations are protected. Repeating the same setup reuses matching installed copies. If an upstream install fails partway, run `status` before retrying. Cooperating CLI writers use project locks. After an interruption, confirm no operation is active before clearing a leftover lock.
+
+## Run skills from the terminal
+
+The keyboard wizard and `--skill-modes` flag are in the next CLI release. The published `0.1.0` installer accepts a single starting mode. Use `configure` to change individual modes on that release.
+
+Run `npx coderitual init` from the project directory. The wizard summarizes the detected stack, then lets you select one or both assistants.
+
+- **Recommended** includes discovery, the engineering workflow, quality checks, and manual code review. It adds testing when it recognizes a stack and dependency audit when it finds package-manager evidence.
+- **Minimal** includes discovery and the engineering workflow.
+- **Strict** selects all 12 skills and makes testing and verification activities required by default.
+- **Custom** lets you choose skills and modes directly.
+
+Use Up or Down to move, Space to select, and Left or Right to change the selected skill’s mode. Enter advances and confirms the final plan. Press B to go back, or Esc or Ctrl+C to cancel before any project files are changed. The review lists your exact skills, modes, and selected extensions.
+
+Set `NO_COLOR=1` for unstyled output or `TERM=dumb` for plain prompts. Piped input uses plain prompts as well. Use `--yes` with explicit options for CI and unattended setup.
+
+![Terminal walkthrough showing the project, both assistant layouts, and individual skill modes in the installation plan.](images/terminal-skill-init.png)
+
+For unattended setup, use `--mode` as a default and `--skill-modes` for comma-separated overrides such as `quality-check=required,code-review=manual`. With no explicit default, setup reuses saved modes for selected skills and uses `auto` for new ones. When you choose both assistants, they share the project’s modes.
+
+After setup, use `npx coderitual status` to verify the result and `npx coderitual configure code-review manual --yes` to change a single mode later.
+
+| Mode | How CodeRitual uses it |
+| --- | --- |
+| `auto` | The workflow selects the activity when it fits the task and risk. |
+| `required` | The workflow adds the activity to the task’s Definition of Done and reports any blocker. |
+| `manual` | The workflow runs the optional activity when you explicitly request it. |
+| `disabled` | The workflow skips the optional activity. The skill files stay installed. |
+
+Modes are saved in `.coderitual/config.yaml` and guide the CodeRitual workflow. The assistant runs the skills. Repository policy and tool permissions still apply in every mode. See the [configuration reference](../skills/engineering-workflow/references/configuration.md).
+
+![Terminal showing the grouped skill picker, selected skills and their modes.](images/terminal-skill-modes.png)
+
+Open your assistant from the same project directory. Enter the prompt inside the assistant session.
+
+| Assistant | Start from the shell | Apply the configured workflow | Request the manual review |
+| --- | --- | --- | --- |
+| Codex | `codex` | `$engineering-workflow Check my current changes and apply this project's CodeRitual settings.` | `$code-review Review my current diff. Keep it read-only.` |
+| Claude Code | `claude` | `/engineering-workflow Check my current changes and apply this project's CodeRitual settings.` | `/code-review Review my current diff. Keep it read-only.` |
+
+If the assistant offers a built-in skill with the same name, select the project copy from its skill picker or ask it to read the project’s `code-review/SKILL.md` directly from `.agents/skills` for Codex or `.claude/skills` for Claude Code. See the [Codex skills guide](https://learn.chatgpt.com/docs/build-skills) and [Claude Code skills guide](https://code.claude.com/docs/en/skills).
+
+The terminal images show the skill picker and review screen captured in a disposable project, with temporary paths shortened. Live assistant runs remain deferred.
 
 ## Local MCP server
 

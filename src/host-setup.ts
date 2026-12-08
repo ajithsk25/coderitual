@@ -241,11 +241,14 @@ async function planAgents(root: string, agent: Agent, state: SetupState, remove:
 }
 
 /** Plan optional host additions and verify all destinations before modifying the project. */
-export async function planHostSetup(root: string, agent: Agent, agents: boolean, mcp: boolean) {
+export async function planHostSetup(root: string, hosts: readonly Agent[], agents: boolean, mcp: boolean) {
   const { state, before } = await readState(root);
-  const edits = agents ? await planAgents(root, agent, state, false) : [];
-  const mcpEdit = mcp ? await planMcp(root, agent, state, false) : undefined;
-  if (mcpEdit) edits.push(mcpEdit);
+  const edits: Edit[] = [];
+  for (const host of hosts) {
+    if (agents) edits.push(...await planAgents(root, host, state, false));
+    const mcpEdit = mcp ? await planMcp(root, host, state, false) : undefined;
+    if (mcpEdit) edits.push(mcpEdit);
+  }
   return async (): Promise<void> => saveEdits(root, state, before, edits);
 }
 

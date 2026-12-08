@@ -1,6 +1,9 @@
+import { readdir, readFile } from 'node:fs/promises';
 import { isAbsolute, join, resolve, sep } from 'node:path';
 import { getSupportedAgents, installSkills as upstreamInstall, listSkills, removeSkills } from 'skills';
 import type { InstalledSkillInfo } from 'skills';
+import { isPublicSkill } from './core/catalog.js';
+
 import type { PublicSkill } from './core/catalog.js';
 import { localEntry, withMutationLock } from './core/mutations.js';
 import { CoreError, workspaceRoot } from './core/workspace.js';
@@ -64,14 +67,40 @@ function installedFor(root: string, entry: InstalledSkillInfo, agent: Agent): bo
     entry.targets.some((target) => resolve(root, target.path) === expected);
 }
 
+async function sameCopy(left: string, right: string): Promise<boolean> {
+  const entries = await readdir(left, { withFileTypes: true });
+  if (entries.length !== (await readdir(right)).length) return false;
+  for (const entry of entries) {
+    const first = join(left, entry.name);
+    const second = join(right, entry.name);
+    const counterpart = await localEntry(second);
+    if (entry.isDirectory() && counterpart?.isDirectory()) {
+      if (!await sameCopy(first, second)) return false;
+    } else if (!entry.isFile() || !counterpart?.isFile() ||
+        !(await readFile(first)).equals(await readFile(second))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+async function effectiveStatus(root: string, entry: InstalledSkillInfo): Promise<InstalledSkillInfo['status']> {
+  if (entry.status !== 'tracked' || !isPublicSkill(entry.name)) return entry.status;
+  const shared = join(root, '.agents', 'skills', entry.name);
+  const claude = join(root, '.claude', 'skills', entry.name);
+  // The upstream lock validates one canonical copy. Protect changes in the second layout too.
+  if (await localEntry(shared) && await localEntry(claude) && !await sameCopy(shared, claude)) return 'modified';
+  return entry.status;
+}
+
 /** Show project skill ownership and installed targets without exposing descriptions or path data. */
 export async function projectSkillStatus(root: string, source: string) {
   await assertDestinations(root, [], undefined, true);
   const inventory = await listSkills({ cwd: root, scope: 'project' });
-  return inventory.skills.map((entry) => ({
-    name: entry.name, status: entry.status, managed: matchesSource(root, source, entry),
+  return await Promise.all(inventory.skills.map(async (entry) => ({
+    name: entry.name, status: await effectiveStatus(root, entry), managed: matchesSource(root, source, entry),
     agents: (['codex', 'claude-code'] as const).filter((agent) => installedFor(root, entry, agent)),
-  }));
+  })));
 }
 
 async function add(root: string, source: string, names: readonly PublicSkill[], agents: readonly Agent[]): Promise<void> {
@@ -87,16 +116,20 @@ async function add(root: string, source: string, names: readonly PublicSkill[], 
 
 /** Produce the pending install set. Compatible, unchanged existing copies are idempotent. */
 export async function pendingSkills(root: string, source: string, names: readonly PublicSkill[], agent: Agent) {
-  await assertDestinations(root, names, agent, true);
+  await assertDestinations(root, names, undefined, true);
   const inventory = await listSkills({ cwd: root, scope: 'project' });
-  const pending = names.filter((name) => {
+  const pending: PublicSkill[] = [];
+  for (const name of names) {
     const existing = inventory.skills.find((entry) => entry.name === name);
-    if (!existing) return true;
-    if (!matchesSource(root, source, existing) || !['tracked', 'missing'].includes(existing.status)) {
+    if (!existing) {
+      pending.push(name);
+      continue;
+    }
+    if (!matchesSource(root, source, existing) || !['tracked', 'missing'].includes(await effectiveStatus(root, existing))) {
       throw new CoreError('destination-exists', 'A target skill belongs to another source or has local changes.');
     }
-    return !installedFor(root, existing, agent);
-  });
+    if (!installedFor(root, existing, agent)) pending.push(name);
+  }
   await assertDestinations(root, pending, agent);
   return pending;
 }
@@ -113,16 +146,16 @@ export async function updateSkills(root: string, source: string, names: readonly
   await withMutationLock(root, '.coderitual-install.lock', async () => {
     await assertDestinations(root, names, undefined, true);
     const inventory = await listSkills({ cwd: root, scope: 'project' });
-    const updates = names.map((name) => {
+    const updates = await Promise.all(names.map(async (name) => {
       const entry = inventory.skills.find((item) => item.name === name);
       if (!entry || !matchesSource(root, source, entry)) {
         throw new CoreError('untracked-skill', 'No matching CodeRitual skill is tracked in this project.');
       }
-      if (entry.status !== 'tracked') throw new CoreError('modified-skill', 'Preserving a modified or missing skill.');
+      if (await effectiveStatus(root, entry) !== 'tracked') throw new CoreError('modified-skill', 'Preserving a modified or missing skill.');
       const agents = (['codex', 'claude-code'] as const).filter((agent) => installedFor(root, entry, agent));
       if (!agents.length) throw new CoreError('untracked-target', 'No supported target was found for the installed skill.');
       return { name, agents };
-    });
+    }));
     for (const { name, agents } of updates) await add(root, source, [name], agents);
   });
 }
@@ -137,7 +170,7 @@ export async function removeSkill(root: string, source: string, name: PublicSkil
     if (!matchesSource(root, source, entry)) {
       throw new CoreError('untracked-skill', 'No matching CodeRitual skill is tracked in this project.');
     }
-    if (entry.status === 'modified') throw new CoreError('modified-skill', 'Preserving a locally modified skill.');
+    if (await effectiveStatus(root, entry) === 'modified') throw new CoreError('modified-skill', 'Preserving a locally modified skill.');
     const result = await removeSkills([name], { cwd: root, scope: 'project', telemetry: false });
     if (result.failed.length || !result.removed.includes(name)) {
       throw new CoreError('remove-incomplete', 'The upstream removal was incomplete. Inspect project skills before retrying.');

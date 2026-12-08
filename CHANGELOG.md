@@ -16,3 +16,4 @@
 - Added an interactive project-scoped CLI for catalog installs, removal, inspection, and individual skill modes.
 - Added a local read-only MCP server, optional host agent templates, and a patched tar pin for the upstream installer.
 - Added one-command project initialization, managed optional agents and MCP entries, lifecycle diagnostics, and an npm distribution candidate.
+- Added a keyboard-driven setup wizard with engineering profiles, technology-aware defaults, per-skill modes, and installation for both assistant layouts. Scripted setup supports individual mode overrides.
