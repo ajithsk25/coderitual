@@ -29,7 +29,7 @@ npx --yes coderitual init --yes --agent both --skills project-discovery,quality-
 
 Use `claude-code` for Claude Code or `both` for both assistants. Modes are `auto`, `required`, `manual`, and `disabled`. The first `--yes` lets npx fetch the executable without prompting. The second confirms the CodeRitual plan. Scripted setup defaults to `project-discovery` and uses `auto` for skills without a saved mode, with Codex selected unless the project has a Claude configuration directory and no Codex configuration directory.
 
-Use the same npx prefix with these subcommands. The wizard applies to `init`. Maintenance commands retain their existing output formats, including JSON for `status` and `doctor`.
+Use the same npx prefix with these subcommands. Terminal output uses the same palette as the installer. `list`, `inspect`, `status`, and `doctor` emit JSON when piped. Use `--json` to get the same format in a terminal.
 
 | Command | Action |
 | --- | --- |
@@ -59,8 +59,6 @@ Use Up or Down to move, Space to select, and Left or Right to change the selecte
 
 Set `NO_COLOR=1` for unstyled output or `TERM=dumb` for plain prompts. Piped input uses plain prompts as well. Use `--yes` with explicit options for CI and unattended setup.
 
-![Terminal walkthrough showing the project, both assistant layouts, and individual skill modes in the installation plan.](images/terminal-skill-init.png)
-
 For unattended setup, use `--mode` as a default and `--skill-modes` for comma-separated overrides such as `quality-check=required,code-review=manual`. With no explicit default, setup reuses saved modes for selected skills and uses `auto` for new ones. When you choose both assistants, they share the project’s modes.
 
 After setup, use `npx coderitual status` to verify the result and `npx coderitual configure code-review manual --yes` to change a single mode later.
@@ -74,8 +72,6 @@ After setup, use `npx coderitual status` to verify the result and `npx coderitua
 
 Modes are saved in `.coderitual/config.yaml` and guide the CodeRitual workflow. The assistant runs the skills. Repository policy and tool permissions still apply in every mode. See the [configuration reference](../skills/engineering-workflow/references/configuration.md).
 
-![Terminal showing the grouped skill picker, selected skills and their modes.](images/terminal-skill-modes.png)
-
 Open your assistant from the same project directory. Enter the prompt inside the assistant session.
 
 | Assistant | Start from the shell | Apply the configured workflow | Request the manual review |
@@ -85,7 +81,33 @@ Open your assistant from the same project directory. Enter the prompt inside the
 
 If the assistant offers a built-in skill with the same name, select the project copy from its skill picker or ask it to read the project’s `code-review/SKILL.md` directly from `.agents/skills` for Codex or `.claude/skills` for Claude Code. See the [Codex skills guide](https://learn.chatgpt.com/docs/build-skills) and [Claude Code skills guide](https://code.claude.com/docs/en/skills).
 
-The terminal images show the skill picker and review screen captured in a disposable project, with temporary paths shortened. Live assistant runs remain deferred.
+Live assistant runs remain deferred.
+
+### Wizard screens
+
+Each image uses the ANSI output captured from the running CLI in a color-capable pseudo-terminal. The images apply a terminal palette and shorten the disposable project path. On smaller terminals the list scrolls and the controls wrap. Mode names and selection markers remain visible with `NO_COLOR`.
+
+**1. Assistants**
+
+![The first step shows the detected project and checkboxes for Codex and Claude Code.](images/terminal-wizard-assistants.png)
+
+**2. Engineering profile**
+
+![The profile step lists Recommended, Minimal, Strict, and Custom, with Recommended highlighted.](images/terminal-wizard-profile.png)
+
+**3. Skills and modes**
+
+![All twelve skills shown in Plan, Build, Verify, and Ship sections. Modes use teal, amber, blue, muted red, and gray.](images/terminal-wizard-skills.png)
+
+[View the same ANSI capture with a light terminal palette.](images/terminal-wizard-skills-light.png)
+
+**4. Optional extensions**
+
+![Checkboxes for specialist agents and the local MCP server.](images/terminal-wizard-extensions.png)
+
+**5. Review and install**
+
+![The final review shows selected assistants, the skill modes, optional extensions, and the catalog.](images/terminal-wizard-review.png)
 
 ## Local MCP server
 

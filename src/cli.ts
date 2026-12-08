@@ -16,16 +16,17 @@ import {
 import type { Agent } from './skill-installation.js';
 import { AGENT_SKILLS, hostSetupStatus, planHostSetup, uninstallHostSetup } from './host-setup.js';
 
+import { commandTitle, modeLabel, paint, terminalError, terminalText } from './terminal-style.js';
 import { runSetupWizard } from './setup-wizard.js';
 import type { SetupSelection } from './setup-wizard.js';
 
 const help = [
   'coderitual init [--agent codex|claude-code|both] [--skills LIST|all] [--mode MODE] [--skill-modes SKILL=MODE,...] [--agents] [--mcp] [--project PATH] [--yes]',
-  'coderitual list',
-  'coderitual status|doctor [--project PATH] [--source CATALOG]',
+  'coderitual list [--json]',
+  'coderitual status|doctor [--project PATH] [--source CATALOG] [--json]',
   'coderitual update SKILL|all [--project PATH] [--source CATALOG] --yes',
   'coderitual uninstall [--project PATH] [--source CATALOG] --yes',
-  'coderitual inspect [--project PATH]',
+  'coderitual inspect [--project PATH] [--json]',
   'coderitual interactive [--project PATH] [--source CATALOG]',
   'coderitual install SKILL|all [--agent codex|claude-code] [--source CATALOG] [--project PATH] --yes',
   'coderitual remove SKILL [--source CATALOG] [--project PATH] --yes',
@@ -154,18 +155,18 @@ async function init(root: string, source: string, values: {
       saved: config.skills, overrides, agents: values.agents ?? false, mcp: values.mcp ?? false,
     });
     if (!plan) {
-      stdout.write('Setup cancelled. No project changes were made.\n');
+      stdout.write(paint('Setup cancelled.', 'warning') + ' No project changes were made.\n');
       return;
     }
     try {
-      await initialize(root, await catalogSource(source), plan, (message) => stdout.write('  ' + message + '\n'));
+      await initialize(root, await catalogSource(source), plan, (message) => stdout.write('  ' + paint('│', 'brand') + ' ' + message + '\n'));
     } catch (error) {
       if (!(error instanceof CoreError)) throw error;
       process.exitCode = 1;
-      console.error('Setup stopped (' + error.code + '). ' + error.message + ' Check npx coderitual status before retrying.');
+      terminalError(error.code, 'Setup stopped. ' + error.message + ' Check npx coderitual status before retrying.');
       return;
     }
-    stdout.write('\nCodeRitual is ready. Installed ' + plan.modes.length + ' skills for ' + plan.hosts.join(', ') + '.\n' +
+    stdout.write('\n' + paint('✓ CodeRitual is ready.', 'success') + ' Installed ' + plan.modes.length + ' skills for ' + plan.hosts.join(', ') + '.\n' +
       '  Next: open your assistant in this project or run npx coderitual status.\n');
     return;
   }
@@ -179,7 +180,7 @@ async function uninstall(root: string, source: string): Promise<void> {
     for (const entry of inventory) {
       if (!entry.managed || !isPublicSkill(entry.name)) continue;
       if (entry.status === 'modified') {
-        stdout.write('Preserved modified skill: ' + entry.name + '\n');
+        stdout.write(paint('Preserved modified skill:', 'warning') + ' ' + terminalText(entry.name) + '\n');
         continue;
       }
       await removeSkill(root, source, entry.name);
@@ -188,7 +189,7 @@ async function uninstall(root: string, source: string): Promise<void> {
     const remaining = await hostSetupStatus(root);
     const leftovers = [...remaining.agents, ...remaining.mcp.filter((entry) => entry.status !== 'unmanaged')];
     if (leftovers.length) stdout.write('Preserved modified host additions: ' + JSON.stringify(leftovers) + '\n');
-    stdout.write('Project preferences were retained.\n');
+    stdout.write(paint('Project preferences were retained.', 'success') + '\n');
   });
 }
 
@@ -201,6 +202,7 @@ async function interact(root: string, source: string): Promise<void> {
     return typeof answer.value === 'string' ? answer.value.trim() : '';
   }
   try {
+    commandTitle('Manage skills');
     const action = await prompt('Choose install, remove, configure, or cancel.');
     if (action === 'cancel' || action === '') return;
     if (!['install', 'remove', 'configure'].includes(action)) {
@@ -249,7 +251,7 @@ async function main(): Promise<void> {
     parsed = parseArgs({
       allowPositionals: true,
       options: {
-        help: { type: 'boolean' }, project: { type: 'string' }, source: { type: 'string' },
+        help: { type: 'boolean' }, json: { type: 'boolean' }, project: { type: 'string' }, source: { type: 'string' },
         agent: { type: 'string' }, yes: { type: 'boolean' }, skills: { type: 'string' },
         mode: { type: 'string' }, 'skill-modes': { type: 'string' }, agents: { type: 'boolean' }, mcp: { type: 'boolean' },
       },
@@ -259,17 +261,44 @@ async function main(): Promise<void> {
   }
   const [command = stdin.isTTY ? 'init' : 'help', name, preference, ...extra] = parsed.positionals;
   const { values } = parsed;
-  if (values.help || command === 'help') { console.log(help); return; }
+  if (values.help || command === 'help') { commandTitle('Command reference'); console.log(help); return; }
   if (extra.length || (preference && command !== 'configure') ||
       (name && ['list', 'inspect', 'interactive', 'init', 'status', 'doctor', 'uninstall'].includes(command)) ||
+      (values.json && !['list', 'inspect', 'status', 'doctor'].includes(command)) ||
       (values.agent && !['install', 'init'].includes(command)) ||
       ((values.skills || values.mode || values['skill-modes'] !== undefined || values.agents || values.mcp) && command !== 'init') ||
       (values.source && !['install', 'remove', 'interactive', 'init', 'status', 'doctor', 'update', 'uninstall'].includes(command))) {
     throw new CoreError('invalid-arguments', 'Unexpected command argument. Use --help.');
   }
-  if (command === 'list') { console.log(JSON.stringify(PUBLIC_SKILLS, null, 2)); return; }
+  if (command === 'list') {
+    if (values.json || !stdout.isTTY) console.log(JSON.stringify(PUBLIC_SKILLS, null, 2));
+    else {
+      commandTitle('Skill catalog');
+      for (const name of PUBLIC_SKILLS) console.log('  ' + paint('•', 'brand') + ' ' + name);
+    }
+    return;
+  }
   const root = values.project === undefined ? await hostProject(process.cwd()) : await workspaceRoot(values.project);
-  if (command === 'inspect') { console.log(JSON.stringify(await discoverWorkspace(root), null, 2)); return; }
+  if (command === 'inspect') {
+    const report = await discoverWorkspace(root);
+    if (values.json || !stdout.isTTY) console.log(JSON.stringify(report, null, 2));
+    else {
+      commandTitle('Project inspection');
+      console.log(paint(terminalText(root), 'muted'));
+      for (const [heading, entries] of [
+        ['Technologies', report.technologies.map(({ name, path }) => name + ' · ' + path)],
+        ['Package managers', report.packageManagers.map(({ name, path }) => name + ' · ' + path)],
+        ['Tools', report.tools.map(({ name, path }) => name + ' · ' + path)],
+        ['Instructions', report.instructions], ['Workspaces', report.workspaces],
+        ['Workflows', report.workflows], ['Limitations', report.limitations],
+      ] as const) {
+        if (!entries.length) continue;
+        console.log('\n' + paint(heading, 'section'));
+        for (const entry of entries) console.log('  ' + terminalText(entry));
+      }
+    }
+    return;
+  }
   const source = values.source ?? CATALOG_SOURCE;
   if (command === 'init') return await init(root, source, values);
   if (command === 'interactive') return await interact(root, source);
@@ -279,36 +308,63 @@ async function main(): Promise<void> {
     const setup = await hostSetupStatus(root);
     const installed = await projectSkillStatus(root, installSource);
     const details = { project: root, configurationPresent: present, modes: config.skills, installed, ...setup };
-    if (command === 'doctor') {
-      const warnings = [
-        ...installed.filter((entry) => entry.status === 'modified' || entry.status === 'missing').map((entry) => 'Skill ' + entry.name + ': ' + entry.status),
-        ...setup.agents.filter((entry) => entry.status !== 'managed').map((entry) => 'Agent ' + entry.path + ': ' + entry.status),
-        ...setup.mcp.filter((entry) => !['managed', 'unmanaged'].includes(entry.status)).map((entry) => 'MCP for ' + entry.agent + ': ' + entry.status),
-      ];
-      console.log(JSON.stringify({ node: process.version, ...details, warnings }, null, 2));
-    } else console.log(JSON.stringify(details, null, 2));
+    const warnings = command === 'doctor' ? [
+      ...installed.filter((entry) => entry.status === 'modified' || entry.status === 'missing').map((entry) => 'Skill ' + entry.name + ': ' + entry.status),
+      ...setup.agents.filter((entry) => entry.status !== 'managed').map((entry) => 'Agent ' + entry.path + ': ' + entry.status),
+      ...setup.mcp.filter((entry) => !['managed', 'unmanaged'].includes(entry.status)).map((entry) => 'MCP for ' + entry.agent + ': ' + entry.status),
+    ] : undefined;
+    if (values.json || !stdout.isTTY) {
+      console.log(JSON.stringify(warnings ? { node: process.version, ...details, warnings } : details, null, 2));
+    } else {
+      commandTitle(command === 'doctor' ? 'Diagnostics' : 'Project status');
+      console.log(paint(terminalText(root), 'muted'));
+      console.log(present ? 'Project preferences found' : 'Using default project preferences');
+      console.log('\n' + paint('Skills', 'section'));
+      const skillNames = new Set([...Object.keys(config.skills), ...installed.map(({ name }) => name)]);
+      if (!skillNames.size) console.log('  No project skills found.');
+      for (const name of skillNames) {
+        const entry = installed.find((item) => item.name === name);
+        const status = entry?.status ?? 'uninstalled';
+        console.log('  ' + terminalText(name).padEnd(23) + modeLabel(config.skills[name]) + '  ' +
+          paint(status, status === 'tracked' ? 'success' : status === 'uninstalled' ? 'muted' : 'warning') +
+          (entry?.agents.length ? '  ' + entry.agents.join(', ') : ''));
+      }
+      const extensions = [...setup.agents.map((item) => [item.path, item.status] as const),
+        ...setup.mcp.map((item) => ['MCP · ' + item.agent, item.status] as const)];
+      console.log('\n' + paint('Extensions', 'section'));
+      for (const [name, status] of extensions) console.log('  ' + terminalText(name) + '  ' + paint(status, 'muted'));
+      if (warnings) {
+        console.log('\nNode ' + process.version);
+        if (!warnings.length) console.log(paint('✓ No warnings', 'success'));
+        for (const warning of warnings) console.log(paint('! ' + terminalText(warning), 'warning'));
+      }
+    }
     return;
   }
   if (command === 'update' || command === 'uninstall') {
     if (!values.yes) throw new CoreError('pending-approval', 'Pass --yes to approve the selected project operation.');
     const installSource = await catalogSource(source);
+    commandTitle(command === 'update' ? 'Update skills' : 'Uninstall');
     stdout.write((command === 'update' ? 'Update tracked skills in ' : 'Uninstall tracked CodeRitual additions from ') + root + '.\n');
     if (command === 'uninstall') return await uninstall(root, installSource);
     const selected = name === 'all'
       ? (await projectSkillStatus(root, installSource)).filter((item) => item.managed).map((item) => skill(item.name))
       : [skill(name)];
-    return await updateSkills(root, installSource, selected);
+    await updateSkills(root, installSource, selected);
+    if (stdout.isTTY) console.log(paint('✓ Update complete', 'success'));
+    return;
   }
-  return await executeMutation(root, source, command, name, preference ?? values.agent, async (plan) => {
+  if (['configure', 'install', 'remove'].includes(command)) commandTitle({ configure: 'Configure skill', install: 'Install skills', remove: 'Remove skill' }[command]!);
+  await executeMutation(root, source, command, name, preference ?? values.agent, async (plan) => {
     if (!values.yes) throw new CoreError('pending-approval', 'Run interactively or pass --yes to approve: ' + plan);
-    stdout.write(plan + '\n');
+    stdout.write((stdout.isTTY ? terminalText(plan) : plan) + '\n');
     return true;
   });
+  if (stdout.isTTY) console.log(paint('✓ Saved project changes', 'success'));
 }
 
 main().catch((error: unknown) => {
-  console.error(JSON.stringify(error instanceof CoreError
-    ? { code: error.code, message: error.message }
-    : { code: 'operation-failed', message: 'The local operation failed. Check the workspace path and permissions.' }));
+  if (error instanceof CoreError) terminalError(error.code, error.message);
+  else terminalError('operation-failed', 'The local operation failed. Check the workspace path and permissions.');
   process.exitCode = 1;
 });
