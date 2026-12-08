@@ -19,9 +19,9 @@ Run the guided installer from the host project. CodeRitual uses the nearest Git 
 npx coderitual init
 ```
 
-Use `npx coderitual@0.1.0 init` to pin the CLI version. To use the repository’s default branch, run `npx github:ajithsk25/coderitual init` with Git installed. npm prepares the GitHub CLI in its cache, so that path may take longer on the first run. The default catalog uses the public CodeRitual GitHub repository and requires network access. Source selection is limited to that repository, optionally pinned to a ref, or an explicitly supplied absolute local catalog. No assistant sign-in is needed to run the installer.
+Use `npx coderitual@0.2.0 init` to pin the CLI version. To use the repository’s default branch, run `npx github:ajithsk25/coderitual init` with Git installed. npm prepares the GitHub CLI in its cache, so that path may take longer on the first run. The default catalog uses the public CodeRitual GitHub repository and requires network access. Source selection is limited to that repository, optionally pinned to a ref, or an explicitly supplied absolute local catalog. No assistant sign-in is needed to run the installer.
 
-For scripted setup, include `--yes` and set the assistant, skills, and mode explicitly. The example uses `both` and `--skill-modes`, which are available in the next CLI release. Omit `--agents` or `--mcp` to leave that feature out. The two optional specialist agents bring in their referenced skills.
+For scripted setup, include `--yes` and set the assistant, skills, and mode explicitly. The example uses `both` and `--skill-modes`, which are available in v0.2.0 and later. Omit `--agents` or `--mcp` to leave that feature out. The two optional specialist agents bring in their referenced skills.
 
 ```sh
 npx --yes coderitual init --yes --agent both --skills project-discovery,quality-check --mode auto --skill-modes quality-check=required --agents --mcp
@@ -46,7 +46,7 @@ Supply the same `--source` for maintenance of an alternate catalog. Existing unt
 
 ## Run skills from the terminal
 
-The keyboard wizard and `--skill-modes` flag are in the next CLI release. The published `0.1.0` installer accepts a single starting mode. Use `configure` to change individual modes on that release.
+The keyboard wizard and `--skill-modes` flag require v0.2.0 or later. On v0.1.0, choose a starting mode during setup and use `configure` to change individual modes afterward.
 
 Run `npx coderitual init` from the project directory. The wizard summarizes the detected stack, then lets you select one or both assistants.
 

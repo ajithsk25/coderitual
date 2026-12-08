@@ -31,4 +31,4 @@ The public branch was first pushed at `6523ebd`. The catalog smoke test used the
 
 ## npm distribution
 
-The [npm registry](https://www.npmjs.com/package/coderitual) serves `0.1.0` under the `latest` tag. The unversioned command `npx coderitual init` was verified in a clean project. For subsequent npm releases, verify both the exact version and the default install path. GitHub release tags use a separate release process.
+The first executable release on the [npm registry](https://www.npmjs.com/package/coderitual) was `0.1.0`. Version `0.2.0` adds the keyboard wizard, per-skill setup modes, and themed terminal output. For npm releases, verify both the exact version and the default install path. GitHub release tags use a separate release process.
