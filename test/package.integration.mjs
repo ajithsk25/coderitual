@@ -9,17 +9,17 @@ import test from 'node:test';
 const repository = fileURLToPath(new URL('..', import.meta.url));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-function run(command, args, cwd, { input, success = true } = {}) {
+function run(command, args, cwd, { input, success = true, stdoutOnly = false } = {}) {
   const result = spawnSync(command, args, { cwd, env: { ...process.env, CODEX_HOME: join(cwd, 'unused-codex-home') }, encoding: 'utf8', input, timeout: 45_000 });
   assert.ifError(result.error);
   assert.equal(result.status === 0, success, result.stdout + result.stderr);
-  return result.stdout + result.stderr;
+  return stdoutOnly ? result.stdout : result.stdout + result.stderr;
 }
 
 test('packaged executable supports installation and the full project lifecycle', (context) => {
   const scratch = mkdtempSync(join(tmpdir(), 'coderitual-package-'));
   context.after(() => rmSync(scratch, { recursive: true, force: true }));
-  const [manifest] = JSON.parse(run(npm, ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], repository));
+  const [manifest] = JSON.parse(run(npm, ['pack', '--ignore-scripts', '--json', '--pack-destination', scratch], repository, { stdoutOnly: true }));
   const files = manifest.files.map(({ path }) => path);
   assert.equal(files.filter((path) => /^skills\/[^/]+\/SKILL\.md$/.test(path)).length, 12);
   for (const path of ['dist/cli.js', 'dist/mcp.js', 'LICENSE', 'README.md']) assert.ok(files.includes(path), path);
@@ -30,8 +30,17 @@ test('packaged executable supports installation and the full project lifecycle',
   // A clean runner may have cached tarballs but still need registry metadata to resolve them.
   run(npm, ['install', '--prefer-offline', '--ignore-scripts', '--no-audit', '--no-fund', join(scratch, manifest.filename)], installation);
   const installed = join(installation, 'node_modules', 'coderitual');
-  const bundledTar = join(installed, 'node_modules', 'tar', 'package.json');
-  assert.equal(JSON.parse(readFileSync(bundledTar, 'utf8')).version, '8.1.2');
+  // Bundled dependencies must satisfy their own declared ranges after a consumer install.
+  // The downstream lock must agree with the actual bundle, not an incompatible root override.
+  run(npm, ['ls', '--all', '--json'], installation);
+  const sourceLock = JSON.parse(readFileSync(join(repository, 'package-lock.json'), 'utf8')).packages;
+  const consumerLock = JSON.parse(readFileSync(join(installation, 'package-lock.json'), 'utf8')).packages;
+  for (const name of ['skills', 'tar']) {
+    const version = JSON.parse(readFileSync(join(installed, 'node_modules', name, 'package.json'), 'utf8')).version;
+    assert.equal(version, sourceLock[`node_modules/${name}`].version, `Bundled ${name} must match the source lock`);
+    assert.equal(consumerLock[`node_modules/coderitual/node_modules/${name}`]?.version, version,
+      `Consumer lock must describe the installed ${name}`);
+  }
 
   // Exercise npm's executable resolution with the project separate from the package and source checkout.
   const host = join(scratch, 'host');

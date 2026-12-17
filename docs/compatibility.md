@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | OpenAI Codex | Primary development environment and public skill compatibility target | Selected local behavior and activation cases passed on CLI 0.174.0 |
 | Claude Code | Independent public skill compatibility target | CLI 2.1.337 registered all five project skills. Native invocation was observed for all 13 explicit synthetic behavior cases, and 29 of 30 unnamed prompts matched their expected activation. The missed case passed a focused retest after the description and fixture prompt were updated. |
-| Skills CLI | Catalog discovery, install, removal, and updates | Local catalog listing, project installs, and unfiltered removal passed on 1.10.1. Remote delivery and update behavior remain unverified. |
+| Skills CLI | Catalog discovery, install, removal, and updates | Local catalog listing, project installs, and unfiltered removal passed on 1.10.1. The packaged CodeRitual lifecycle (local catalog setup, update, removal and preservation of modified copies) passed on 1.11.0, including clean consumer dependency integrity. Live remote delivery and update behavior for 1.11.0 remain unverified. |
 
 Before claiming support, record client, OS, CLI, source revision, and install scope. Test source listing, all and individual installs, internal skill exclusion, client discovery, explicit and implicit activation, actual behavior, and removal. Check fixed-ref versus moving-ref update behavior. Exercise global installs in an isolated destination.
 
