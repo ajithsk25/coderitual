@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.2
+
 - Updated the bundled Skills installer to 1.11.0, removed the incompatible tar override, and verified dependency integrity in a clean npm consumer.
 
 ## 0.2.1
