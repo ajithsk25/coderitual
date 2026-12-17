@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "skills": "1.10.1",
+    "skills": "1.11.0",
     "smol-toml": "1.9.1",
     "yaml": "2.9.0",
     "zod": "4.6.7"
@@ -36,11 +36,6 @@
   "bin": {
     "coderitual": "dist/cli.js",
     "coderitual-mcp": "dist/mcp.js"
-  },
-  "overrides": {
-    "skills": {
-      "tar": "8.1.2"
-    }
   },
   "repository": {
     "type": "git",
